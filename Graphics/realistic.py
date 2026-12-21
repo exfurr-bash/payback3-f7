@@ -25,10 +25,9 @@ def scale(b, version, dt, dr):
         b[j:j+3] = bytes.fromhex('45 31 c0')  # xor r8d,r8d
 
 
-def lighting(t):
-    # Use two extra ESM samples as in Balanced. Material appearance
-    # and atmospheric perspective require no additional textures.
-    t = shadows(t, False)
+def lighting(t, plus=False):
+    # The Plus profile uses the four-tap cross from Quality.
+    t = shadows(t, plus)
     t = add_constants(t, dict(ar=.095, polido=.13, aspero=.7, brilho=.18, perda=.055), """
 %real_unidade = OpConstantComposite %v3float %float_1 %float_1 %float_1
 %real_zero = OpConstantComposite %v3float %float_0 %float_0 %float_0""")
@@ -43,6 +42,24 @@ def lighting(t):
 OpStore %tAir_1 %real_ar
 """)
     mat = find_once(t, r'^OpStore %specFresnel (%\d+)\n(%\d+) = OpLoad %v3float %diffuseAlbedo$')
+    if plus:
+        # At grazing angles transfer a fraction of the remaining diffuse
+        # energy to specular. F' = F + (1-F)*k stays bounded per channel.
+        specular = f"""%plus_g4 = OpFMul %float %real_g2 %real_g2
+%plus_g5 = OpFMul %float %plus_g4 %real_g
+%real_mascara = OpFMul %float %real_liso %plus_g5
+%real_spec = OpFMul %float %real_mascara %gfx_brilho
+%plus_remain = OpFSub %v3float %real_unidade {mat[1]}
+%plus_transfer = OpVectorTimesScalar %v3float %plus_remain %real_spec
+%real_f = OpFAdd %v3float {mat[1]} %plus_transfer"""
+        diffuse = '%real_dif = OpFSub %float %float_1 %real_spec'
+    else:
+        specular = f"""%real_mascara = OpFMul %float %real_liso %real_g2
+%real_spec = OpFMul %float %real_mascara %gfx_brilho
+%real_fator = OpFAdd %float %float_1 %real_spec
+%real_f = OpVectorTimesScalar %v3float {mat[1]} %real_fator"""
+        diffuse = """%real_e = OpFMul %float %real_mascara %gfx_perda
+%real_dif = OpFSub %float %float_1 %real_e"""
     # Increase grazing reflections on polished surfaces and reduce
     # the diffuse contribution in that region.
     return replace_once(t, mat[0], f"""%real_r = OpLoad %float %roughness
@@ -52,15 +69,11 @@ OpStore %tAir_1 %real_ar
 %real_nv = OpExtInst %float %1 FClamp %real_v %float_0 %float_1
 %real_g = OpFSub %float %float_1 %real_nv
 %real_g2 = OpFMul %float %real_g %real_g
-%real_mascara = OpFMul %float %real_liso %real_g2
-%real_spec = OpFMul %float %real_mascara %gfx_brilho
-%real_fator = OpFAdd %float %float_1 %real_spec
-%real_f = OpVectorTimesScalar %v3float {mat[1]} %real_fator
+{specular}
 %real_fresnel = OpExtInst %v3float %1 FClamp %real_f %real_zero %real_unidade
 OpStore %specFresnel %real_fresnel
 %real_d = OpLoad %v3float %diffuseAlbedo
-%real_e = OpFMul %float %real_mascara %gfx_perda
-%real_dif = OpFSub %float %float_1 %real_e
+{diffuse}
 {mat[2]} = OpVectorTimesScalar %v3float %real_d %real_dif""")
 
 
@@ -111,13 +124,17 @@ def film(t):
                               escuro=.135, claro=.16, saturacao=1.03, forca=.095))
 
 
-def apply(n, t):
+def apply(n, t, plus=False):
     if n == 'native_taa.spv':
         return taa(t, False)
     if n == 'TonemapLens_frag.spv':
         return film(t)
     if n.startswith('Light_Directional'):
-        return lighting(t)
+        return lighting(t, plus)
     if n.startswith('IndirectPass_comp'):
-        return indirect_light(t, True)
+        t = indirect_light(t, True)
+        if plus:
+            from .sampling import extra_ray
+            return extra_ray(t)
+        return t
     raise ValueError(n)

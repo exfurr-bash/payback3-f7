@@ -9,6 +9,7 @@ Start **Play Realistic.sh** for the Realistic profile. **Play with graphics.sh**
 | Balanced | 8× | 2 | Moderate |
 | Quality | 16× | 4 | Stronger |
 | Realistic | 8× | 2 | Moderate |
+| Realistic+ | 8× | 4 | Moderate |
 
 Actual filtering depends on your GPU, materials and compatibility settings. All profiles respect the options to reduce or disable filtering.
 
@@ -22,6 +23,14 @@ Press **F10** to toggle adaptive and native resolution. Saved settings in `game-
 
 On exit, the launcher summarizes performance if the game wrote FPS samples to `Payback3.log`. A 120-frame average can hide stutter, so the summary also counts samples containing a frame over 125 ms, including loading screens. Use `--debug` to write **PB3-Realista.log**. The previous log moves to **PB3-Realista-anterior.log**.
 
+## Realistic+
+
+Start **Play Realistic+.sh** to try higher lighting quality. The indirect pass traces three rays per shaded point instead of two against the game's environment depth and color maps. It averages contributions separately to reduce sampling noise without raising exposure. The bounce count stays the same. This technique depends on the contents of those maps and does not provide full-scene path tracing.
+
+On smooth surfaces at grazing angles, some diffuse light shifts into the reflection. When the game uses its accurate tracing mode, the shader refines the hit by up to one additional step within the existing six-step limit. ESM shadow filtering uses four extra samples around the center.
+
+Realistic+ keeps the adaptive resolution and temporal filter from Realistic. Extra samples may lower the frame rate or internal resolution. Compare profiles in the same place, at the same time of day and in the same weather. Use `--debug` for a separate `PB3-Realista+.log`. To switch back, close the game and run **Play Realistic.sh**.
+
 ## Launch from a terminal
 
 Run one command from the game directory.
@@ -29,6 +38,7 @@ Run one command from the game directory.
 ```bash
 ./"Play Realistic.sh"
 ./"Play Realistic.sh" --debug
+./"Play Realistic+.sh" --debug
 ./"Play with graphics.sh"
 ./"Play with graphics.sh" --quality
 ./"Play with graphics.sh" --debug

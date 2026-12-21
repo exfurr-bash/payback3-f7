@@ -4,7 +4,7 @@
 
 O F7 começa em inglês. Em uma partida local, acesse **F7 → Language / Idioma → Português (Brasil)**. A escolha fica em `PB3-F7.ini` e vale para todos os perfis. O inicializador lê essa preferência na próxima abertura.
 
-Abra **Jogar com mod.sh**, **Jogar com gráficos.sh** ou **Jogar Realista.sh** na pasta da edição desejada. Todas as opções abaixo valem para os três inicializadores. A beta 1.3 tem sua própria correção de salvamento. O F7 aplica a correção de `open_memstream` somente na beta 1.2.1.
+Abra **Jogar com mod.sh**, **Jogar com gráficos.sh**, **Jogar Realista.sh** ou **Jogar Realista+.sh** na pasta da edição desejada. Todas as opções abaixo valem para os quatro inicializadores. A beta 1.3 tem sua própria correção de salvamento. O F7 aplica a correção de `open_memstream` somente na beta 1.2.1.
 
 ## Primeiros passos
 
@@ -74,9 +74,10 @@ Abra um dos comandos abaixo na pasta da versão desejada.
 ./"Jogar com mod.sh" --debug
 ./"Jogar com gráficos.sh" --qualidade --debug
 ./"Jogar Realista.sh" --debug
+./"Jogar Realista+.sh" --debug
 ```
 
-Procure as linhas `[PB3]` em **PB3-Menu.log**, **PB3-Graficos.log** ou **PB3-Realista.log**. Em **Diagnóstico**, mostre o estado no terminal ou ative o relatório a cada três segundos. O menu apresenta contadores de intervenções do mod. Eles não comprovam o efeito final após a física ou o roteiro.
+Procure as linhas `[PB3]` em **PB3-Menu.log**, **PB3-Graficos.log**, **PB3-Realista.log** ou **PB3-Realista+.log**. Em **Diagnóstico**, mostre o estado no terminal ou ative o relatório a cada três segundos. O menu apresenta contadores de intervenções do mod. Eles não comprovam o efeito final após a física ou o roteiro.
 
 - `turbo_shift` conta os passos com Shift reconhecido. `impulsos` e `aceleracoes` contam mudanças aplicadas. Em `motor`, 0 indica inatividade, 1 aguarda a tecla, 2 aguarda ganho de velocidade, 3 indica impulso, 4 indica limite e 5 indica pausa longa.
 - `freios`, `desvirados`, `reparos`, `inventarios` e `escolta` registram o resultado das ações. `sem_alvo` indica tentativas sem candidato. `gravacao_falhou=1` indica falha ao salvar preferências.

@@ -2,7 +2,7 @@
 
 **English** · [Português (Brasil)](menu.pt-BR.md) · [Installation](../README.md)
 
-Start **Play with F7.sh**, **Play with graphics.sh** or **Play Realistic.sh**. All launchers support the same menu. Version 1.3 Beta handles saves natively. F7 supplies the `open_memstream` compatibility fix only for 1.2.1 Beta.
+Start **Play with F7.sh**, **Play with graphics.sh**, **Play Realistic.sh** or **Play Realistic+.sh**. All launchers support the same menu. Version 1.3 Beta handles saves natively. F7 supplies the `open_memstream` compatibility fix only for 1.2.1 Beta.
 
 ## First steps
 
@@ -74,9 +74,10 @@ Run one command in the game folder.
 ./"Play with F7.sh" --debug
 ./"Play with graphics.sh" --quality --debug
 ./"Play Realistic.sh" --debug
+./"Play Realistic+.sh" --debug
 ```
 
-Look for `[PB3]` in **PB3-Menu.log**, **PB3-Graficos.log** or **PB3-Realista.log**. Under **Diagnostics**, print the current state or enable a report every three seconds. The counters record interventions by the mod. Physics or scripts can change the final result.
+Look for `[PB3]` in **PB3-Menu.log**, **PB3-Graficos.log**, **PB3-Realista.log** or **PB3-Realista+.log**. Under **Diagnostics**, print the current state or enable a report every three seconds. The counters record interventions by the mod. Physics or scripts can change the final result.
 
 - `turbo_shift` counts steps that detected Shift. `boosts` and `accelerations` count changes applied. The `engine` values mean idle (0), waiting for a key (1), waiting for speed gain (2), boosting (3), at the limit (4) and long pause (5).
 - `brakes`, `flips`, `repairs`, `inventories` and `escort` report actions and targets. `no_target` counts unsuccessful searches. `save_failed=1` means the menu could not save preferences.

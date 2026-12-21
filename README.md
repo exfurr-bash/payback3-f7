@@ -2,7 +2,7 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 
-Set the weather and time of day, start a tornado, adjust player and vehicle settings, and assign shortcuts during local play. Three optional graphics profiles add noise reduction, softer shadows and sharper reflections.
+Set the weather and time of day, start a tornado, adjust player and vehicle settings, and assign shortcuts during local play. Four optional graphics profiles add noise reduction, softer shadows and sharper reflections.
 
 Press **F7** during a local game to open the menu. English is the default. To switch languages, select **F7 → Language / Idioma → Português (Brasil)**. The menu saves your choice in `PB3-F7.ini` and shares it across graphics profiles. The launchers read it the next time you start the game.
 
@@ -20,7 +20,7 @@ GAME="/path/to/Payback 3 - 1.3 Beta"
 # F7 with the original graphics
 python3 -B install.py "$GAME"
 
-# F7 with all three graphics profiles
+# F7 with all four graphics profiles
 python3 -B install.py "$GAME" --graphics
 ```
 
@@ -39,6 +39,7 @@ Run one launcher at a time. Add `--debug` to see diagnostic output in the termin
 "$GAME/Play with graphics.sh"
 "$GAME/Play with graphics.sh" --quality
 "$GAME/Play Realistic.sh" --debug
+"$GAME/Play Realistic+.sh" --debug
 ```
 
 | Default shortcut | Action |
@@ -54,7 +55,7 @@ Run one launcher at a time. Add `--debug` to see diagnostic output in the termin
 The launchers keep up to five distinct save backups in `Backups F7`. Opening an executable directly skips the backup. Open `Payback 3.exe` to play without F7. The original Portuguese launcher names and flags still work. Set `PB3_LANG=pt-BR` or `PB3_LANG=en` to override the language of terminal tools independently of the in-game preference.
 
 - [Menu reference, shortcuts and save recovery](docs/menu.md)
-- [Balanced, Quality and Realistic graphics profiles](docs/graphics.md)
+- [Balanced, Quality, Realistic and Realistic+ graphics profiles](docs/graphics.md)
 - [Standalone compatibility fix for 1.2.1 Beta](docs/compatibility.md)
 
 ## Test and verify
@@ -65,7 +66,10 @@ The first command uses GCC and Python to check temporary streams, backups and bo
 sh test.sh
 sh test.sh "$GAME"
 python3 -B install.py "$GAME" --graphics --verify
+python3 -B -m Graphics.test_sampling "$GAME"
 ```
+
+The last command checks the Realistic+ ray count, sample normalization and shadow filtering.
 
 The integration tests run on Linux x64. They exercise local game routines with simulated window, input and entity data. Check animation, physics and performance in a live game. Different compiler and SPIRV-Tools versions can produce different files.
 

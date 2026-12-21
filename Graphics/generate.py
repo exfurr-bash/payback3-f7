@@ -7,8 +7,8 @@ from .effects import effect
 from . import realistic
 
 # Keep installed filenames stable for existing Wine launchers.
-PROFILES = {'Balanced': 8, 'Quality': 16, 'Realistic': 8}
-FILE_LABELS = {'Balanced': 'Equilibrado', 'Quality': 'Qualidade', 'Realistic': 'Realista'}
+PROFILES = {'Balanced': 8, 'Quality': 16, 'Realistic': 8, 'Realistic+': 8}
+FILE_LABELS = {'Balanced': 'Equilibrado', 'Quality': 'Qualidade', 'Realistic': 'Realista', 'Realistic+': 'Realista+'}
 
 
 def filename(profile):
@@ -56,7 +56,10 @@ def compile_module(n,blob,profile):
     require(u32(blob,4)==0x10000,tr('Unexpected SPIR-V in ', 'SPIR-V inesperado em ')+n)
     dis=subprocess.check_output(['spirv-dis','-'],input=blob).decode()
     before='\n'.join(l.strip() for l in dis.splitlines())+'\n'
-    source=realistic.apply(n,before) if profile=='Realistic' else effect(n)(before,profile=='Quality')
+    if profile in ('Realistic', 'Realistic+'):
+        source=realistic.apply(n,before,plus=profile=='Realistic+')
+    else:
+        source=effect(n)(before,profile=='Quality')
     # Keep entry points, interfaces and GPU resources unchanged.
     interface=r'^(?:Op(?:Capability|Extension|EntryPoint|ExecutionMode|Decorate|MemberDecorate) |%\w+ = Op(?:Variable|TypePointer|TypeImage|TypeStruct) ).*$'
     require(re.findall(interface,before,re.M)==re.findall(interface,source,re.M),tr('Shader interface changed in ', 'Interface alterada em ')+n)
@@ -112,7 +115,7 @@ def build_profile(original,profile,version):
                b[previous_pos:previous_pos+4]==pack('<f',previous),tr('Unknown anisotropic filtering limit', 'Limite AF desconhecido'))
         pack_into('<i',b,i+4,limit_rva-rva-8)
 
-    if profile=='Realistic':
+    if profile in ('Realistic', 'Realistic+'):
         realistic.scale(b,version,dt,dr)
 
     size=len(b)-pos

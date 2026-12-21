@@ -13,6 +13,12 @@ from Menu.pb3_i18n import tr
 ROOT = Path(__file__).resolve().parent
 
 
+def plus_launcher(launcher):
+    # Specialize the display names, executable and log together. Keep the
+    # original scripts byte-identical so upgrades can be purely additive.
+    return launcher.replace(b'Realistic', b'Realistic+').replace(b'Realista', b'Realista+')
+
+
 def outputs(game_dir, graphics, work_dir):
     subprocess.run(['sh', ROOT/'Menu/compile.sh', work_dir], check=True)
     version, menu = build.build_menu(game_dir, work_dir)
@@ -30,6 +36,8 @@ def outputs(game_dir, graphics, work_dir):
             yield generate.filename(profile), data, 0o644
         for name in ('Play with graphics.sh', 'Play Realistic.sh', 'Jogar com gráficos.sh', 'Jogar Realista.sh'):
             yield name, launcher, 0o755
+        for name in ('Play Realistic+.sh', 'Jogar Realista+.sh'):
+            yield name, plus_launcher(launcher), 0o755
 
 
 def install(game_dir, graphics, verify):
@@ -81,7 +89,7 @@ def main():
                         help=tr('folder containing Payback 3.exe and libpayback3.so',
                                 'pasta com Payback 3.exe e libpayback3.so'))
     parser.add_argument('--graphics', '--graficos', action='store_true',
-                        help=tr('include all three graphics profiles', 'incluir os três perfis gráficos'))
+                        help=tr('include all four graphics profiles', 'incluir os quatro perfis gráficos'))
     parser.add_argument('--verify', '--verificar', action='store_true',
                         help=tr('compare files without installing', 'comparar sem instalar'))
     args = parser.parse_args()

@@ -22,7 +22,7 @@ JOGO="/caminho/para/Payback 3 - 1.3 Beta"
 # Menu F7 com o visual padrão
 python3 -B instalar.py "$JOGO"
 
-# Menu F7 e os três perfis gráficos
+# Menu F7 e os quatro perfis gráficos
 python3 -B instalar.py "$JOGO" --graficos
 ```
 
@@ -41,6 +41,7 @@ Execute um inicializador por vez. Acrescente `--debug` para registrar o diagnós
 "$JOGO/Jogar com gráficos.sh"
 "$JOGO/Jogar com gráficos.sh" --qualidade
 "$JOGO/Jogar Realista.sh" --debug
+"$JOGO/Jogar Realista+.sh" --debug
 ```
 
 | Atalho padrão | Ação |
@@ -56,18 +57,21 @@ Execute um inicializador por vez. Acrescente `--debug` para registrar o diagnós
 Os inicializadores tentam manter os cinco últimos estados distintos de progresso em `Backups F7`. Abrir um executável diretamente pula essa etapa. As preferências do mod ficam em `PB3-F7.ini`.
 
 - [Menu, atalhos, limitações e recuperação do progresso](docs/menu.pt-BR.md)
-- [Perfis Equilibrado, Qualidade e Realista](docs/graphics.pt-BR.md)
+- [Perfis Equilibrado, Qualidade, Realista e Realista+](docs/graphics.pt-BR.md)
 - [Correção de compatibilidade da beta 1.2.1 sem o menu](docs/compatibility.pt-BR.md)
 
 ## Testes e verificação
 
-Com GCC e Python, o primeiro comando testa o fluxo de arquivos temporários, as cópias de segurança e os quatro modos de inicialização com Wine simulado. O segundo acrescenta a compilação e os testes com a sua cópia do jogo. O terceiro recompila e compara os arquivos já instalados sem gravar na pasta do jogo. Omita `--graficos` para conferir apenas a instalação básica.
+Com GCC e Python, o primeiro comando testa o fluxo de arquivos temporários, as cópias de segurança e os cinco modos de inicialização nos dois idiomas com Wine simulado. O segundo acrescenta a compilação e os testes com a sua cópia do jogo. O terceiro recompila e compara os arquivos já instalados sem gravar na pasta do jogo. Omita `--graficos` para conferir apenas a instalação básica.
 
 ```bash
 sh testar.sh
 sh testar.sh "$JOGO"
 python3 -B instalar.py "$JOGO" --graficos --verificar
+python3 -B -m Graphics.test_sampling "$JOGO"
 ```
+
+O último comando confere a contagem de raios, a normalização das amostras e os filtros de sombra do Realista+.
 
 Os ensaios de integração rodam em Linux x64 e usam rotinas da cópia local com janela, entrada e entidades simuladas. Animações, física e desempenho precisam de avaliação em partida. Versões diferentes do compilador ou do SPIRV-Tools podem produzir arquivos diferentes.
 

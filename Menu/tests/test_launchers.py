@@ -8,11 +8,15 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root))
+from install import plus_launcher
+
 launches = [
     ('Play with F7.sh', 'Jogar com mod.sh', [], [], 'Menu'),
     ('Play with graphics.sh', 'Jogar com gráficos.sh', [], [], 'Graficos Equilibrado'),
     ('Play with graphics.sh', 'Jogar com gráficos.sh', ['--quality'], ['--qualidade'], 'Graficos Qualidade'),
     ('Play Realistic.sh', 'Jogar Realista.sh', [], [], 'Graficos Realista'),
+    ('Play Realistic+.sh', 'Jogar Realista+.sh', [], [], 'Graficos Realista+'),
 ]
 for installation in [Path(arg).resolve() for arg in sys.argv[1:]] or [None]:
     with TemporaryDirectory() as tmp:
@@ -39,12 +43,14 @@ exit 17
                 name, args = (pt_name, pt_args) if pt else (en_name, en_args)
                 script = folder/name
                 shutil.copy2(installation/name if installation else root/'Menu/launch.sh', script)
+                if not installation and build.endswith('+'):
+                    script.write_bytes(plus_launcher(script.read_bytes()))
                 run(['bash', '-n', script], check=True)
                 exe = f'Payback 3 - {build}.exe'
                 if installation:
                     assert (installation/exe).is_file()
                 (folder/exe).touch()
-                save = bytes([65 + 4*pt + i])
+                save = bytes([65 + len(launches)*pt + i])
                 (folder/'game-data/Payback.ini').write_bytes(save)
                 env = dict(os.environ, PATH=tmp+':'+os.environ['PATH'], EXPECTED_GAME='./'+exe)
                 env.pop('PB3_LANG', None)
@@ -55,9 +61,10 @@ exit 17
                 assert ('Progresso salvo' if pt else 'Progress backed up') in result.stdout, result
                 assert ('Wine encerrado' if pt else 'Wine exited') in result.stdout, result
                 backups = sorted((folder/'Backups F7').glob('partida-*.zip'))
-                assert len(backups) == min(5, 4*pt+i+1)
+                assert len(backups) == min(5, len(launches)*pt+i+1)
                 with ZipFile(backups[-1]) as z:
                     assert z.read('game-data/Payback.ini') == save
-                if build.endswith('Realista'):
+                if build.startswith('Graficos Realista'):
+                    assert (folder/('PB3-'+build.split()[1]+'.log')).is_file()
                     assert ('abaixo de 8 FPS = 1' if pt else 'below 8 FPS = 1') in result.stdout, result
-        print('OK: eight simulated launches, both languages, debug logs, backups and exit codes.')
+        print('OK: ten simulated launches, both languages, debug logs, backups and exit codes.')

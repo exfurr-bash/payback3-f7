@@ -9,6 +9,7 @@ Para usar o perfil **Realista**, abra **Jogar Realista.sh** na pasta da versão 
 | Equilibrado | 8× | 2 | Moderada |
 | Qualidade | 16× | 4 | Mais intensa |
 | Realista | 8× | 2 | Moderada |
+| Realista+ | 8× | 4 | Moderada |
 
 O limite real de filtragem depende da GPU, dos materiais e das opções de compatibilidade do porte. Os perfis preservam as opções de filtragem reduzida e desativada.
 
@@ -22,6 +23,14 @@ A resolução adaptativa do porte começa com alvo de **30 FPS** e escala de **7
 
 Ao fechar o jogo, o inicializador mostra o resumo de desempenho se a versão tiver gerado as linhas de FPS no arquivo `Payback3.log`. Uma média de 120 quadros pode esconder travadas. Por isso o resumo também conta blocos com algum quadro acima de 125 ms, incluindo carregamentos. Use `--debug` para guardar a saída em **PB3-Realista.log**. O log anterior passa a **PB3-Realista-anterior.log**.
 
+## Realista+
+
+Abra **Jogar Realista+.sh** para testar a iluminação com mais amostras. O perfil aproveita os mapas de profundidade e cor do ambiente que o jogo já calcula. A etapa de luz indireta traça três raios por ponto sombreado, em vez de dois. O shader calcula a média de cada contribuição separadamente para reduzir o ruído sem aumentar a exposição. O número de rebotes não muda. O método depende do que os mapas mostram e não oferece path tracing completo da cena.
+
+Em superfícies lisas vistas de lado, parte da luz difusa passa para o reflexo. Quando o jogo usa o traçado de maior precisão, o perfil refina a posição do reflexo em até uma etapa adicional, mantendo o limite de seis. A suavização das sombras ESM usa quatro amostras extras ao redor da amostra central.
+
+O Realista+ usa a mesma resolução adaptativa e o mesmo filtro temporal do Realista. As amostras extras podem reduzir os FPS ou fazer o jogo baixar a resolução interna. Compare os dois no mesmo local, horário e clima. Use `--debug` para registrar a execução em `PB3-Realista+.log`. Para voltar, feche o jogo e abra **Jogar Realista.sh**.
+
 ## Como iniciar pelo terminal
 
 Execute um destes comandos na pasta do jogo.
@@ -29,6 +38,7 @@ Execute um destes comandos na pasta do jogo.
 ```bash
 ./"Jogar Realista.sh"
 ./"Jogar Realista.sh" --debug
+./"Jogar Realista+.sh" --debug
 ./"Jogar com gráficos.sh"
 ./"Jogar com gráficos.sh" --qualidade
 ./"Jogar com gráficos.sh" --debug
