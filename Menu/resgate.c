@@ -1,6 +1,6 @@
-// A base local da transformação está em +78..+b7 (35edc4).
-// A velocidade de um ponto em 2a94c0 usa omega x raio + velocidade;
-// +21c e +224 são as componentes X/Z da velocidade angular.
+// The local transform basis is at +78..+b7 (35edc4).
+// Point velocity in 2a94c0 uses omega cross radius plus velocity.
+// Offsets +21c and +224 are the X and Z components of angular velocity.
 static U resgate, inicio_resgate, ultima_rotacao;
 static void desvirar(Q a,U agora,int iniciar){
     if(!iniciar && !resgate)return;
@@ -24,7 +24,7 @@ static void desvirar(Q a,U agora,int iniciar){
     ultima_rotacao=agora;
     float ax=-z,az=x;
     if(d<.0064f){
-        // Perfeitamente de cabeça para baixo. Usar o eixo longitudinal.
+        // Use the longitudinal axis when completely upside down.
         ax=VAL(float,a+0x98);az=VAL(float,a+0xa0);
         d=ax*ax+az*az;
         if(!(d>.6f && d<1.04f)){resgate=0;notificar(218);return;}

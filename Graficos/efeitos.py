@@ -1,17 +1,18 @@
-"""Passes gráficos do porte PC. As operações adicionais usam os recursos já ligados."""
+"""Graphics passes for the PC port. Additional operations reuse bound resources."""
+from Menu.pb3_i18n import tr
 import re
 
 
 def substituir(t, alvo, novo):
     if t.count(alvo) != 1:
-        raise ValueError('Instrução ausente ou ambígua: '+alvo)
+        raise ValueError(tr('Missing or ambiguous instruction: ', 'Instrução ausente ou ambígua: ')+alvo)
     return t.replace(alvo, novo)
 
 
 def localizar(t, padrao):
     resultados = list(re.finditer(padrao, t, re.M))
     if len(resultados) != 1:
-        raise ValueError('Padrão ausente ou ambíguo: '+padrao)
+        raise ValueError(tr('Missing or ambiguous pattern: ', 'Padrão ausente ou ambíguo: ')+padrao)
     return resultados[0]
 
 
@@ -34,8 +35,8 @@ CRUZ = """
 
 
 def taa(t, q):
-    # A cor do TAA está no espaço da raiz quadrada. Usar a mesma representação
-    # evita que um único pixel HDR contamine os vizinhos em sombras profundas.
+    # Keep TAA colors in square-root space so a single bright HDR
+    # pixel cannot overwhelm nearby pixels in deep shadows.
     t = constantes(t, dict(piso=.11 if q else .135, espacial=.112 if q else .085,
                            relativo=.014, escuro=.00025, tres=3, resposta=.45), CRUZ)
     alvo = '%202 = OpExtInst %v3float %1 Sqrt %201'
@@ -47,8 +48,8 @@ def taa(t, q):
 """
     soma = '%200'
     for j in range(4):
-        # Limitar pela resolução de renderização usada neste quadro, que pode
-        # ser menor que a textura reservada pela GPU.
+        # Clamp to this frame's render size. The GPU may have reserved
+        # a larger texture than the current viewport needs.
         linhas += f"""
 %gfx_xy{j} = OpIAdd %v2int %193 %gfx_o{j}
 %gfx_uv{j} = OpExtInst %v2int %1 SClamp %gfx_xy{j} %gfx_min %gfx_max
@@ -69,8 +70,8 @@ def taa(t, q):
 %gfx_limpo = OpFAdd %v3float %202 %gfx_ajuste""")
     t = substituir(t, '%272 = OpExtInst %float %1 FMax %270 %float_0_180000007',
                    '%272 = OpExtInst %float %1 FMax %270 %gfx_piso')
-    # Reaproveitar o histórico reprojetado e já limitado pelo porte. Quando
-    # há divergência, devolver peso ao quadro atual sem revogar a rejeição.
+    # Reuse the reprojected, clamped history. Give the current frame
+    # more weight when colors diverge, keeping history rejection intact.
     return substituir(t, """%355 = OpFSub %v3float %202 %480
 %357 = OpVectorTimesScalar %v3float %355 %315""",
                        """%355 = OpFSub %v3float %gfx_limpo %480
@@ -86,8 +87,8 @@ def taa(t, q):
 
 
 def tonemap(t, q):
-    # O porte mais antigo mede a amplitude em luminância. O beta já calcula
-    # contraste relativo. Manter o limitador de halos específico de cada um.
+    # The earlier port measures luminance range. The beta uses relative
+    # contrast. Preserve the halo limiter in each build.
     beta = 'OpStore %OUT_Colour %1048\n' in t
     if beta:
         alvo, base, sinal, saida = '%894 = OpVectorTimesScalar %v3float %831 %891', '%891', '%883', '%1048'
@@ -124,8 +125,8 @@ def indireta(t, q):
     ruido = localizar(t, r'^OpStore %ditherNoise (%\d+)$')
     t = substituir(t, ruido[0], f"""%gfx_dither = OpFMul %float {ruido[1]} %gfx_ruido
 OpStore %ditherNoise %gfx_dither""")
-    # Ajustar o nível de detalhe do ambiente apenas nas superfícies lisas.
-    # O valor ainda passa pela seleção de distância e pelo piso do mapa médio.
+    # Adjust environment detail only on smooth surfaces.
+    # The distance selection and mid-map floor still apply.
     lod = localizar(t, r'^OpStore %param_12 (%\d+)\n(%\d+) = OpFunctionCall %float %EnvLodForRoughness_f1_ %param_12\nOpStore %specLod_1 \2$')
     return substituir(t, 'OpStore %specLod_1 '+lod[2], f"""%gfx_rug = OpExtInst %float %1 SmoothStep %gfx_liso %gfx_fosco {lod[1]}
 %gfx_espelho = OpFSub %float %float_1 %gfx_rug
@@ -136,8 +137,8 @@ OpStore %specLod_1 %gfx_lod""")
 
 
 def sombras(t, q):
-    # Filtrar a visibilidade já limitada. Filtrar os expoentes diretamente
-    # faria os vizinhos claros dominarem a sombra em regiões de contato.
+    # Filter clamped visibility. Filtering the exponents directly
+    # would let bright neighbors dominate contact shadows.
     linha = localizar(t, r'^(%\d+) = OpLoad %\d+ %U_ESMShadTex\n'
                          r'%\d+ = OpLoad %v4float %lightSpacePosESM\n'
                          r'(%\d+) = OpVectorShuffle %v2float %\d+ %\d+ 0 1\n'
@@ -148,7 +149,7 @@ def sombras(t, q):
                        r'(%\d+) = OpExtInst %float %1 FClamp \2 %float_0 %float_1\n'
                        r'OpStore %esmVis \3$')
     if not 0 < vis.start()-linha.end() < 800 or '%float_16384' not in t[linha.end():vis.start()]:
-        raise ValueError('Caminho de sombras ESM desconhecido')
+        raise ValueError(tr('Unknown ESM shadow path', 'Caminho de sombras ESM desconhecido'))
     n = 4 if q else 2
     extra = CRUZ
     if not q:

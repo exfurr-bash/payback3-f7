@@ -1,6 +1,6 @@
-// Os índices pertencem à tabela usada pela busca do jogador em 25dea8.
-// Não guardar um ponteiro para desreferenciar mais tarde. Conferir a
-// entrada atual da tabela e a identidade a cada uso.
+// Indices refer to the player lookup table in 25dea8.
+// Check the current table entry and identity on each use.
+// Never dereference a cached pointer without validating it.
 #define LIMITE_OBJETOS 4096
 #define ULTIMO_INDICE VAL(int,0x9d0134)
 #define ENTRADA(i) VAL(Q,0x339f1a8u+8u*(i))

@@ -1,4 +1,4 @@
-// Extensão local para as duas versões conhecidas do porte x64.
+// Local extension for the two known x64 port builds.
 typedef unsigned int U;
 typedef unsigned long long Q;
 typedef unsigned short W;
@@ -40,8 +40,8 @@ typedef int (*Avisar)(Handle,const W *,const W *,U);
 #define TITULO 3u
 #define F7 0x76u
 
-// Um único valor publicado entre a janela e a simulação.
-// 0..7 clima, 8..15 horário, 16..23 evento, 32..63 início em ms.
+// One shared value for the window and the simulation.
+// Bits 0..7 weather, 8..15 time, 16..23 event, 32..63 start time in ms.
 static Q escolha;
 static U em_rede, menu_aberto, saldo_normal;
 
@@ -95,67 +95,129 @@ static U tipo(Q s, U agora) {return s && decorrido(s,agora)<1500 ? (U)s&3 : 0;}
 static U pontos(Q s){return ((U)s>>2)&32767;}
 static U limite(Q s){return ((U)s>>17)&32767;}
 
+static U portuguese;
+#define TR(en,pt) (LER(portuguese) ? (pt) : (en))
 #include "preferencias.c"
 
-// Títulos em UTF-16 para o menu. IDs estáveis também identificam ações no log.
-typedef struct {U id; W nome[52];} Opcao;
+// Fixed UTF-16 arrays avoid absolute pointers in the embedded COFF data.
+typedef struct {U id; W en[52], pt[52];} Opcao;
 static const Opcao opcoes[]={
-    {10,L"Automático"},{11,L"Sol e céu limpo"},{12,L"Nublado"},{13,L"Garoa"},
-    {14,L"Chuva"},{15,L"Tempestade"},{16,L"Neblina"},{17,L"Poucas nuvens"},
-    {18,L"Iniciar tornado"},
-    {20,L"Ciclo natural"},{21,L"06h00   Amanhecer"},{22,L"09h00   Manhã"},
-    {23,L"12h00   Meio-dia"},{24,L"17h45   Fim de tarde"},{25,L"19h00   Anoitecer"},
-    {26,L"00h00   Meia-noite"},{27,L"Fixar hora atual (blocos de 15 min)"},
-    {28,L"Voltar 15 min"},{29,L"Avançar 15 min"},
-    {30,L"Parar evento"},{31,L"Chuva de verão   (90 s)"},{32,L"Temporal à meia-noite   (3 min)"},
-    {33,L"Nascer do sol   (2 min)"},{34,L"Um dia em três minutos   (3 min)"},
-    {35,L"Pôr do sol   (2 min)"},{36,L"Madrugada com neblina   (2 min 30 s)"},
-    {40,L"Restaurar clima e hora\tCtrl + F7"},{41,L"Fechar\tEsc"},
-    {42,L"Moedas infinitas"},{43,L"Desativar todos os mods"},
-    {44,L"Voltar 1 hora"},{45,L"Avançar 1 hora"},
-    {50,L"Curar agora"},{51,L"Manter vida cheia"},{52,L"Regenerar 5 pontos por segundo"},
-    {53,L"Repor reservas não vazias"},{54,L"Manter munição cheia"},
-    {55,L"Reparar agora"},{56,L"Manter resistência cheia"},{57,L"Reparar aos poucos"},
-    {60,L"Ritmo normal"},{61,L"Sempre correr"},{62,L"Sempre caminhar"},
-    {70,L"Mostrar estado no terminal"},{71,L"Relatório a cada 3 segundos"},
-    {80,L"Dar todas as armas"},{81,L"Sem intervalo entre disparos"},
-    {82,L"Hitkill nos disparos"},{83,L"God mode a pé"},
-    {84,L"God mode do veículo"},{85,L"Supervelocidade   (segure Shift)"},
-    {86,L"Velocidade normal"},{87,L"Velocidade 1,5×"},{88,L"Velocidade 2×"},
-    {90,L"Socorro • curar ou reparar"},{91,L"Frear agora"},
-    {92,L"God mode a pé e no veículo"},{93,L"Proteção contra impactos"},
-    {94,L"Reparar ao entrar"},{95,L"Recuperar armas ao renascer"},
-    {96,L"Munição contínua"},{97,L"Aceleração original"},
-    {98,L"Aceleração 1,5×"},{99,L"Aceleração 2×"},{100,L"Aceleração 3×"},
-    {101,L"Proteger pessoa mais próxima"},{102,L"Proteger veículo atual ou próximo"},
-    {103,L"Encerrar todas as escoltas"},
-    {212,L"Nenhum alvo elegível por perto"},{213,L"Este alvo já está protegido"},
-    {214,L"Escolta cheia • até 6 alvos"},{215,L"Pessoa adicionada à escolta"},
-    {216,L"Veículo adicionado à escolta"},
-    {104,L"Tentar desvirar o veículo"},
-    {217,L"O veículo já está em pé"},{218,L"Pare o veículo para desvirar"},
-    {219,L"Reposicionando sobre as rodas…"},{220,L"Veículo de volta às rodas"},
-    {221,L"Não foi possível desvirar aqui"},
-    {120,L"Arma 05 • 250"},{121,L"Arma 01 • 100"},{122,L"Arma 02 • 500"},
-    {123,L"Arma 03 • 100"},{124,L"Arma 04 • 500"},{125,L"Arma 14 • 50"},
-    {126,L"Arma 100 • 5"},{127,L"Arma 101 • 4800"},{128,L"Arma 13 • 100"},
-    {129,L"Arma 104 • 50"},{130,L"Arma 105 • 400"},
-    {140,L"Restaurar jogador"},{141,L"Restaurar armas"},{142,L"Restaurar veículo"},
-    {143,L"Restaurar atalhos"},{144,L"Cancelar pedidos pendentes"},
-    {145,L"Manter F7 aberto após cada ação"},
-    {158,L"Cancelar associação"},{159,L"Remover este atalho"},
-    {200,L"Sem controle local para esta ação"},{201,L"Pedido expirou • tente novamente"},
-    {202,L"Aplicado"},{203,L"Atalho atribuído"},{204,L"Atalho removido"},
-    {205,L"Sem alteração necessária"},{206,L"Munição entregue • troque de arma"},
-    {207,L"Inventário recuperado"},{208,L"Reparo ao entrar aplicado"},
-    {209,L"Seleção de arma concluída"},{210,L"Pedido cancelado • controle mudou"},
-    {211,L"Ação pendente • aguarde um instante"},
-    {0,L""}
+    {10,L"Automatic",L"Automático"},
+    {11,L"Clear skies",L"Sol e céu limpo"},
+    {12,L"Cloudy",L"Nublado"},
+    {13,L"Drizzle",L"Garoa"},
+    {14,L"Rain",L"Chuva"},
+    {15,L"Thunderstorm",L"Tempestade"},
+    {16,L"Fog",L"Neblina"},
+    {17,L"Partly cloudy",L"Poucas nuvens"},
+    {18,L"Start a tornado",L"Iniciar tornado"},
+    {20,L"Natural cycle",L"Ciclo natural"},
+    {21,L"06:00   Dawn",L"06h00   Amanhecer"},
+    {22,L"09:00   Morning",L"09h00   Manhã"},
+    {23,L"12:00   Noon",L"12h00   Meio-dia"},
+    {24,L"17:45   Late afternoon",L"17h45   Fim de tarde"},
+    {25,L"19:00   Dusk",L"19h00   Anoitecer"},
+    {26,L"00:00   Midnight",L"00h00   Meia-noite"},
+    {27,L"Freeze time at the current quarter hour",L"Fixar hora atual (blocos de 15 min)"},
+    {28,L"Back 15 minutes",L"Voltar 15 min"},
+    {29,L"Forward 15 minutes",L"Avançar 15 min"},
+    {30,L"Stop event",L"Parar evento"},
+    {31,L"Summer rain   (90 s)",L"Chuva de verão   (90 s)"},
+    {32,L"Midnight storm   (3 min)",L"Temporal à meia-noite   (3 min)"},
+    {33,L"Sunrise   (2 min)",L"Nascer do sol   (2 min)"},
+    {34,L"A day in three minutes   (3 min)",L"Um dia em três minutos   (3 min)"},
+    {35,L"Sunset   (2 min)",L"Pôr do sol   (2 min)"},
+    {36,L"Foggy morning   (2 min 30 s)",L"Madrugada com neblina   (2 min 30 s)"},
+    {40,L"Reset weather and time\tCtrl + F7",L"Restaurar clima e hora\tCtrl + F7"},
+    {41,L"Close\tEsc",L"Fechar\tEsc"},
+    {42,L"Infinite coins",L"Moedas infinitas"},
+    {43,L"Disable all mods",L"Desativar todos os mods"},
+    {44,L"Back 1 hour",L"Voltar 1 hora"},
+    {45,L"Forward 1 hour",L"Avançar 1 hora"},
+    {50,L"Heal now",L"Curar agora"},
+    {51,L"Keep health full",L"Manter vida cheia"},
+    {52,L"Regenerate 5 HP per second",L"Regenerar 5 pontos por segundo"},
+    {53,L"Refill nonempty ammo reserves",L"Repor reservas não vazias"},
+    {54,L"Keep ammo full",L"Manter munição cheia"},
+    {55,L"Repair now",L"Reparar agora"},
+    {56,L"Keep vehicle health full",L"Manter resistência cheia"},
+    {57,L"Repair gradually",L"Reparar aos poucos"},
+    {60,L"Normal pace",L"Ritmo normal"},
+    {61,L"Always run",L"Sempre correr"},
+    {62,L"Always walk",L"Sempre caminhar"},
+    {70,L"Print status to the terminal",L"Mostrar estado no terminal"},
+    {71,L"Log status every 3 seconds",L"Relatório a cada 3 segundos"},
+    {80,L"Give all weapons",L"Dar todas as armas"},
+    {81,L"No weapon cooldown",L"Sem intervalo entre disparos"},
+    {82,L"One-hit kills",L"Hitkill nos disparos"},
+    {83,L"God mode on foot",L"God mode a pé"},
+    {84,L"Vehicle god mode",L"God mode do veículo"},
+    {85,L"Super speed   (hold Shift)",L"Supervelocidade   (segure Shift)"},
+    {86,L"Normal speed",L"Velocidade normal"},
+    {87,L"1.5× speed",L"Velocidade 1,5×"},
+    {88,L"2× speed",L"Velocidade 2×"},
+    {90,L"Quick help • heal or repair",L"Socorro • curar ou reparar"},
+    {91,L"Brake now",L"Frear agora"},
+    {92,L"God mode on foot and in vehicles",L"God mode a pé e no veículo"},
+    {93,L"Impact protection",L"Proteção contra impactos"},
+    {94,L"Repair on entry",L"Reparar ao entrar"},
+    {95,L"Restore weapons on respawn",L"Recuperar armas ao renascer"},
+    {96,L"Continuous ammo",L"Munição contínua"},
+    {97,L"Stock acceleration",L"Aceleração original"},
+    {98,L"1.5× acceleration",L"Aceleração 1,5×"},
+    {99,L"2× acceleration",L"Aceleração 2×"},
+    {100,L"3× acceleration",L"Aceleração 3×"},
+    {101,L"Protect the nearest person",L"Proteger pessoa mais próxima"},
+    {102,L"Protect the current or nearest vehicle",L"Proteger veículo atual ou próximo"},
+    {103,L"End all escorts",L"Encerrar todas as escoltas"},
+    {212,L"No eligible target nearby",L"Nenhum alvo elegível por perto"},
+    {213,L"This target is already protected",L"Este alvo já está protegido"},
+    {214,L"Escort full • up to 6 targets",L"Escolta cheia • até 6 alvos"},
+    {215,L"Person added to escort",L"Pessoa adicionada à escolta"},
+    {216,L"Vehicle added to escort",L"Veículo adicionado à escolta"},
+    {104,L"Try to flip the vehicle upright",L"Tentar desvirar o veículo"},
+    {217,L"Vehicle is already upright",L"O veículo já está em pé"},
+    {218,L"Stop the vehicle before flipping it",L"Pare o veículo para desvirar"},
+    {219,L"Turning the vehicle upright…",L"Reposicionando sobre as rodas…"},
+    {220,L"Vehicle is back on its wheels",L"Veículo de volta às rodas"},
+    {221,L"Could not flip the vehicle here",L"Não foi possível desvirar aqui"},
+    {120,L"Weapon 05 • 250",L"Arma 05 • 250"},
+    {121,L"Weapon 01 • 100",L"Arma 01 • 100"},
+    {122,L"Weapon 02 • 500",L"Arma 02 • 500"},
+    {123,L"Weapon 03 • 100",L"Arma 03 • 100"},
+    {124,L"Weapon 04 • 500",L"Arma 04 • 500"},
+    {125,L"Weapon 14 • 50",L"Arma 14 • 50"},
+    {126,L"Weapon 100 • 5",L"Arma 100 • 5"},
+    {127,L"Weapon 101 • 4800",L"Arma 101 • 4800"},
+    {128,L"Weapon 13 • 100",L"Arma 13 • 100"},
+    {129,L"Weapon 104 • 50",L"Arma 104 • 50"},
+    {130,L"Weapon 105 • 400",L"Arma 105 • 400"},
+    {140,L"Reset player settings",L"Restaurar jogador"},
+    {141,L"Reset weapon settings",L"Restaurar armas"},
+    {142,L"Reset vehicle settings",L"Restaurar veículo"},
+    {143,L"Reset shortcuts",L"Restaurar atalhos"},
+    {144,L"Cancel pending requests",L"Cancelar pedidos pendentes"},
+    {145,L"Keep F7 open after each action",L"Manter F7 aberto após cada ação"},
+    {158,L"Cancel assignment",L"Cancelar associação"},
+    {159,L"Remove this shortcut",L"Remover este atalho"},
+    {200,L"This action needs local control",L"Sem controle local para esta ação"},
+    {201,L"Request expired • try again",L"Pedido expirou • tente novamente"},
+    {202,L"Applied",L"Aplicado"},
+    {203,L"Shortcut assigned",L"Atalho atribuído"},
+    {204,L"Shortcut removed",L"Atalho removido"},
+    {205,L"No changes needed",L"Sem alteração necessária"},
+    {206,L"Ammo added • switch weapons manually",L"Munição entregue • troque de arma"},
+    {207,L"Inventory restored",L"Inventário recuperado"},
+    {208,L"Vehicle repaired on entry",L"Reparo ao entrar aplicado"},
+    {209,L"Weapon equipped",L"Seleção de arma concluída"},
+    {210,L"Request canceled • control changed",L"Pedido cancelado • controle mudou"},
+    {211,L"Action pending • please wait",L"Ação pendente • aguarde um instante"},
+    {0,L"",L""},
 };
 static const W *nome(U id) {
     const Opcao *p=opcoes;
     while(p->id && p->id!=id) ++p;
-    return p->nome;
+    return TR(p->en,p->pt);
 }
 typedef struct {char b[896]; U n;} Linha;
 static void letra(Linha *l,char x) {if(l->n<sizeof l->b-1) l->b[l->n++]=x;}
@@ -165,6 +227,7 @@ static void titulo(Linha *l,U id){
     for(;*s && *s!=9;s++){
         if(*s<128) letra(l,(char)*s);
         else if(*s<2048){letra(l,(char)(192|(*s>>6)));letra(l,(char)(128|(*s&63)));}
+        else {letra(l,(char)(224|(*s>>12)));letra(l,(char)(128|((*s>>6)&63)));letra(l,(char)(128|(*s&63)));}
     }
 }
 static void numero(Linha *l,U n) {
@@ -182,33 +245,33 @@ static void registrar(const char *motivo,U id){
     U clima=condicoes(v,agora,&h),m=minuto(h);
     campo(l,"[PB3] +",agora-LER(origem));texto(l,"ms ");texto(l,motivo);
     if(id){texto(l," / ");titulo(l,id);}
-    if(rede) texto(l," | online, mods bloqueados");
+    if(rede) texto(l,TR(" | online, mods paused"," | online, mods bloqueados"));
     else {
-        texto(l,t==PE?" | a pe":t==CARRO?" | veiculo":" | sem controle local");
+        texto(l,t==PE?TR(" | on foot"," | a pe"):t==CARRO?TR(" | vehicle"," | veiculo"):TR(" | no local control"," | sem controle local"));
         if(t){campo(l," HP=",pontos(s));campo(l,"/",limite(s));}
-        texto(l," | clima=");titulo(l,10+clima);
-        campo(l," hora=",m/60);letra(l,':');if(m%60<10) letra(l,'0');numero(l,m%60);
-        if(evento(v)){texto(l," evento=");titulo(l,30+evento(v));}
-        campo(l," | moedas_inf=",!LER(saldo_normal));campo(l," usos=",LER(gastos));
-        texto(l,(flags&HABILITAR)?" vida=god":(flags&PE)?" vida=cheia":(flags&REGEN)?" vida=regen":" vida=normal");
-        campo(l," municao=",!!(flags&AMMO));
-        texto(l,(flags&VEICULO_SEGURO)?" reparo=god":(flags&CARRO)?" reparo=total":(flags&OFICINA)?" reparo=gradual":" reparo=off");
-        texto(l," ritmo=");titulo(l,(flags&CORRER)?61:(flags&ANDAR)?62:60);
-        campo(l," | god=",!!(flags&HABILITAR));campo(l," blindado=",!!(flags&VEICULO_SEGURO));
-        campo(l," bloqueios=",LER(bloqueios));campo(l," explosoes_bloqueadas=",LER(explosoes));
+        texto(l,TR(" | weather="," | clima="));titulo(l,10+clima);
+        campo(l,TR(" time="," hora="),m/60);letra(l,':');if(m%60<10) letra(l,'0');numero(l,m%60);
+        if(evento(v)){texto(l,TR(" event="," evento="));titulo(l,30+evento(v));}
+        campo(l,TR(" | infinite_coins="," | moedas_inf="),!LER(saldo_normal));campo(l,TR(" uses="," usos="),LER(gastos));
+        texto(l,(flags&HABILITAR)?TR(" health=god"," vida=god"):(flags&PE)?TR(" health=full"," vida=cheia"):(flags&REGEN)?TR(" health=regen"," vida=regen"):TR(" health=normal"," vida=normal"));
+        campo(l,TR(" ammo="," municao="),!!(flags&AMMO));
+        texto(l,(flags&VEICULO_SEGURO)?TR(" repair=god"," reparo=god"):(flags&CARRO)?TR(" repair=full"," reparo=total"):(flags&OFICINA)?TR(" repair=gradual"," reparo=gradual"):TR(" repair=off"," reparo=off"));
+        texto(l,TR(" pace="," ritmo="));titulo(l,(flags&CORRER)?61:(flags&ANDAR)?62:60);
+        campo(l," | god=",!!(flags&HABILITAR));campo(l,TR(" armored="," blindado="),!!(flags&VEICULO_SEGURO));
+        campo(l,TR(" blocks="," bloqueios="),LER(bloqueios));campo(l,TR(" explosions_blocked="," explosoes_bloqueadas="),LER(explosoes));
         campo(l," hitkill=",!!(flags&HITKILL));
-        campo(l," acertos=",LER(acertos));campo(l," sem_espera=",!!(flags&RAPIDO));
-        campo(l," recargas=",LER(recargas));
-        campo(l," velocidade_pct=",flags&DOBRO?200:flags&VELOZ?150:100);
-        campo(l," passos=",LER(passos));campo(l," turbo=",!!(flags&TURBO));
+        campo(l,TR(" hits="," acertos="),LER(acertos));campo(l,TR(" no_cooldown="," sem_espera="),!!(flags&RAPIDO));
+        campo(l,TR(" reloads="," recargas="),LER(recargas));
+        campo(l,TR(" speed_pct="," velocidade_pct="),flags&DOBRO?200:flags&VELOZ?150:100);
+        campo(l,TR(" steps="," passos="),LER(passos));campo(l," turbo=",!!(flags&TURBO));
         campo(l," turbo_shift=",LER(turbo_shift));
-        campo(l," impulsos=",LER(impulsos));
-        campo(l," aceleracoes=",LER(aceleracoes));campo(l," freios=",LER(freios));campo(l," desvirados=",LER(giros));
-        campo(l," reparos=",LER(reparos));campo(l," inventarios=",LER(restauracoes));
-        campo(l," acoes=",LER(acoes));campo(l," arma_id=",LER(arma_atual));
-        campo(l," escolta=",LER(total_grupo));campo(l," sem_alvo=",LER(falhas_grupo));
-        campo(l," motor=",LER(estado_motor));campo(l," aviso=",LER(aviso_id));
-        campo(l," gravacao_falhou=",LER(falha_ini));campo(l," tornado=",LER(tornado_ativo));
+        campo(l,TR(" boosts="," impulsos="),LER(impulsos));
+        campo(l,TR(" accelerations="," aceleracoes="),LER(aceleracoes));campo(l,TR(" brakes="," freios="),LER(freios));campo(l,TR(" flips="," desvirados="),LER(giros));
+        campo(l,TR(" repairs="," reparos="),LER(reparos));campo(l,TR(" inventories="," inventarios="),LER(restauracoes));
+        campo(l,TR(" actions="," acoes="),LER(acoes));campo(l,TR(" weapon_id="," arma_id="),LER(arma_atual));
+        campo(l,TR(" escort="," escolta="),LER(total_grupo));campo(l,TR(" no_target="," sem_alvo="),LER(falhas_grupo));
+        campo(l,TR(" engine="," motor="),LER(estado_motor));campo(l,TR(" notice="," aviso="),LER(aviso_id));
+        campo(l,TR(" save_failed="," gravacao_falhou="),LER(falha_ini));campo(l," tornado=",LER(tornado_ativo));
     }
     campo(l," | fps=",LER(fps));campo(l," debug=",LER(detalhar));
     l->b[l->n++]='\n';
@@ -225,9 +288,9 @@ static void iniciar(void){
     ler_preferencias();
     PUBLICAR(pronto,2);
 #ifdef BETA
-    registrar("Menu beta 1.2.1 + memstream / F7",0);
+    registrar(TR("Beta 1.2.1 + memstream / F7","Menu beta 1.2.1 + memstream / F7"),0);
 #else
-    registrar("Menu original / F7",0);
+    registrar(TR("Original build / F7","Menu original / F7"),0);
 #endif
 }
 static void rede(U online){
@@ -239,7 +302,7 @@ static void rede(U online){
         PUBLICAR(limpar_arsenal,1);PUBLICAR(aviso_id,0);
         PUBLICAR(situacao,0); PUBLICAR(pedido,0); PUBLICAR(escolha,0);
         PUBLICAR(solicitar_tornado,0);PUBLICAR(tornado_ativo,0);
-        registrar(online?"Entrada na sala":"Retorno ao modo local",0);
+        registrar(online?TR("Joined an online room","Entrada na sala"):TR("Returned to local play","Retorno ao modo local"),0);
     }
 }
 static void amostrar(U agora){
@@ -249,7 +312,7 @@ static void amostrar(U agora){
     Q pendente=LER(solicitar_tornado);
     if(pendente && decorrido(pendente,agora)>=1500 && decorrido(pendente,agora)<0x80000000u &&
        __atomic_compare_exchange_n(&solicitar_tornado,&pendente,0,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))
-        registrar("Pedido de tornado expirou",18);
+        registrar(TR("Tornado request expired","Pedido de tornado expirou"),18);
     if(!ultima_amostra){ultima_amostra=ultimo_log=agora;quadros=frames;}
     U dt=agora-ultima_amostra;
     if(dt>=1000){
@@ -257,17 +320,17 @@ static void amostrar(U agora){
         PUBLICAR(fps,(U)(((Q)(f-quadros)*1000+dt/2)/dt));
         ultima_amostra=agora;quadros=f;
     }
-    if(LER(detalhar) && agora-ultimo_log>=3000){ultimo_log=agora;registrar("Estado",0);}
+    if(LER(detalhar) && agora-ultimo_log>=3000){ultimo_log=agora;registrar(TR("Status","Estado"),0);}
 }
-// As consultas do HUD e as despesas locais usam o registro 0xa5.
-// Não escrever no perfil, no cache de estatísticas ou na fila de prêmios.
+// HUD queries and local purchases use record 0xa5.
+// Leave the profile, statistics cache and reward queue untouched.
 static int infinitas(void) {
     return !LER(saldo_normal) && REDE < 2 && VAL(unsigned char,0x466e530)
            && !VAL(unsigned char,0x466bc83);
 }
 Q moedas_consulta(Q *ctx, Q destino) {
     if (destino==0x777eb0 && (U)ctx[0]==0xa5 && infinitas()) {
-        // Só a verificação de preço precisa comportar todo custo positivo.
+        // Only the price check must cover every positive cost.
         return ctx[0] = ctx[30]==0x69127c ? 0x7fffffffu : 99999u;
     }
     return __wrap_arm_call(ctx,destino);
@@ -275,13 +338,13 @@ Q moedas_consulta(Q *ctx, Q destino) {
 Q moedas_despesa(Q *ctx, Q destino) {
     if (destino==0x77e838 && infinitas()) {
         __atomic_fetch_add(&gastos,1,__ATOMIC_RELAXED);
-        if(LER(detalhar)) registrar("Gasto virtual",0);
+        if(LER(detalhar)) registrar(TR("Virtual purchase","Gasto virtual"),0);
         return ctx[0]=1;
     }
     return __wrap_arm_call(ctx,destino);
 }
-// O motor usa o mesmo campo para a vida e a resistência. Só o callback
-// original de controle recebe o endereço do ator. A janela usa cópias numéricas.
+// The engine uses one field for player and vehicle health. Only the original
+// control callback receives the actor pointer. The window reads numeric snapshots.
 static const short capacidade[]={250,100,500,100,500,50,5,4800,100,50,400};
 static Q ultimo_ator;
 static U ultimo_tipo, pulso, maior_vida, ultimo_impulso;
@@ -321,7 +384,7 @@ static void tratar(Q ator,U t,U agora,U flags){
     if(cmd && !id)notificar(201);
     if(id && LER(alvo_pedido)!=LER(sequencia)){notificar(210);id=0;}
     monitorar_grupo(agora);
-    if(id==101 || id==102){marcar(ator,id==101);registrar("Escolta",id);}
+    if(id==101 || id==102){marcar(ator,id==101);registrar(TR("Escort","Escolta"),id);}
     U curou_motorista=0;
     if(id==SOCORRO && t==CARRO && pessoa_a_pe && pessoa_local()==pessoa_a_pe){
         Q p=pessoa_a_pe;
@@ -349,27 +412,27 @@ static void tratar(Q ator,U t,U agora,U flags){
     if(t==CARRO && id!=FREIO && (id==104 || resgate)){
         desvirar(ator,agora,id==104);
         ultimo_impulso=agora;velocidade_anterior=-1;
-        if(id==104 || !resgate)registrar("Desvirar",104);
+        if(id==104 || !resgate)registrar(TR("Flip vehicle","Desvirar"),104);
     }else if(t==CARRO && id==FREIO){
         resgate=0;
         VAL(float,ator+0x210)=0;VAL(float,ator+0x218)=0;
         velocidade_anterior=0;ultimo_impulso=agora;
         CONTAR(freios);CONTAR(acoes);notificar(202);
-        PUBLICAR(estado_motor,0);registrar("Freio aplicado",id);
+        PUBLICAR(estado_motor,0);registrar(TR("Brake applied","Freio aplicado"),id);
     }else movimento_local(ator,t,agora,flags);
     PUBLICAR(situacao,((Q)agora<<32)|((U)max<<17)|((U)alvo<<2)|t);
     if(encher){
         if(alvo>hp || curou_motorista)CONTAR(acoes);
         notificar(alvo>hp || curou_motorista?202:205);
-        registrar((alvo>hp || curou_motorista)?"Aplicado":"Sem valor a repor",id);
+        registrar((alvo>hp || curou_motorista)?TR("Applied","Aplicado"):TR("Nothing to refill","Sem valor a repor"),id);
     }
 }
 void mod_comandos(U jogador,Q ator,unsigned char *entrada){
     int local=jogador<16 && jogador==VAL(U,0x339efe0) && ator && pc_enabled && !pc_modal;
     if(local)iniciar();
     U flags=local && REDE<2 && LER(pronto)==2 ? LER(ajustes) : 0;
-    // Apenas as leituras de marcha em pc_directions usam estas cópias.
-    // O estado real do teclado permanece sob controle da janela do porte.
+    // Only the movement reads in pc_directions use these copies.
+    // The port's window retains control of the real keyboard state.
     mod_andar=(flags&ANDAR)?1:walk_held;
     mod_correr=(flags&ANDAR)?0:(flags&CORRER)?1:sprint_held;
     pc_directions(jogador,ator,entrada);
@@ -390,7 +453,7 @@ static Q vigente(U agora) {
     if(e && decorrido(v,agora)>=duracoes[e] && decorrido(v,agora)<0x80000000u){
         Q manual=v&65535;
         if(__atomic_compare_exchange_n(&escolha,&v,manual,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE)){
-            registrar("Evento encerrado",30+e);return manual;
+            registrar(TR("Event ended","Evento encerrado"),30+e);return manual;
         }
     }
     return v;
@@ -399,6 +462,11 @@ static void selecionar(U id){
     if(!id || id==41 || LER(em_rede) || LER(pronto)!=2)return;
     U agora=GetTickCount(),a=LER(ajustes);
     Q v=LER(escolha)&65535;
+    if((id==146 || id==147) && !escolher_tecla){
+        PUBLICAR(portuguese,id==147);
+        PUBLICAR(falha_ini,!escrever("F7","Language",LER(portuguese)));
+        return;
+    }
     if(id>=INICIO_TECLAS && id<INICIO_TECLAS+NATALHOS){
         escolher_tecla=id-INICIO_TECLAS+1;return;
     }
@@ -428,11 +496,11 @@ static void selecionar(U id){
         U t=tipo(LER(situacao),agora);
         if(!t || ((id==55||id==91||id==104)&&t!=CARRO) ||
            ((id==50||id==53||id==80||id>=120)&&t!=PE)){
-            notificar(200);registrar("Sem controle apropriado",id);return;
+            notificar(200);registrar(TR("No suitable player control","Sem controle apropriado"),id);return;
         }
         PUBLICAR(alvo_pedido,LER(sequencia));
         PUBLICAR(pedido,((Q)agora<<32)|id);
-        registrar("Pedido local",id);return;
+        registrar(TR("Local request","Pedido local"),id);return;
     }
     if(id==18){
         if(!tipo(LER(situacao),agora)||LER(tornado_ativo)||LER(solicitar_tornado)){
@@ -505,9 +573,9 @@ static W *relogio(W *p,U m,W divisor){
     return digitos(p,m%60,2);
 }
 static void aviso(Handle h, Handle lib) {
-    registrar("Erro ao abrir F7",0);
+    registrar(TR("Could not open F7","Erro ao abrir F7"),0);
     Avisar msg=(Avisar)GetProcAddress(lib,"MessageBoxW");
-    if(msg) msg(h,L"Não foi possível abrir o menu F7.",L"Payback 3",0x30);
+    if(msg) msg(h,TR(L"Could not open the F7 menu.",L"Não foi possível abrir o menu F7."),L"Payback 3",0x30);
 }
 static int opcao(Adicionar item,Handle m,U id,U f){
     W linha[96],*p=palavra(linha,nome(id));
@@ -520,7 +588,7 @@ static int opcao(Adicionar item,Handle m,U id,U f){
 }
 static void menu(Handle h) {
     Handle lib=GetModuleHandleW(L"user32.dll");
-    if (!lib) {registrar("Falha ao localizar user32",0);return;}
+    if (!lib) {registrar(TR("Could not find user32","Falha ao localizar user32"),0);return;}
     CriarMenu criar=(CriarMenu)GetProcAddress(lib,"CreatePopupMenu");
     Adicionar item=(Adicionar)GetProcAddress(lib,"AppendMenuW");
     Destruir destruir=(Destruir)GetProcAddress(lib,"DestroyMenu");
@@ -529,7 +597,7 @@ static void menu(Handle h) {
     if (!criar || !item || !destruir || !mostrar || !GetWindowRect(h,rect)) {
         aviso(h,lib); return;
     }
-    if(LER(detalhar))registrar("F7 aberto",0);
+    if(LER(detalhar))registrar(TR("F7 opened","F7 aberto"),0);
     Handle raiz=criar(),sub=0;
     if(!raiz){aviso(h,lib);return;}
     U agora=GetTickCount(), id=0, ok=0;
@@ -545,33 +613,33 @@ static void menu(Handle h) {
 #define OP(i,f) ACAO(sub,i,f)
 #define CAB(t) ITEM(sub,TITULO,0,t)
     if(LER(em_rede)){
-        ITEM(raiz,TITULO,0,L"Online   •   Mods suspensos");
+        ITEM(raiz,TITULO,0,TR(L"Online   •   Mods paused",L"Online   •   Mods suspensos"));
     }else{
         U pe=ator==PE?0:TITULO,car=ator==CARRO?0:TITULO;
-        p=palavra(linha,ator==PE?L"A PÉ    ":ator==CARRO?L"VEÍCULO    ":L"AGUARDANDO PARTIDA    ");
+        p=palavra(linha,ator==PE?TR(L"ON FOOT    ",L"A PÉ    "):ator==CARRO?TR(L"VEHICLE    ",L"VEÍCULO    "):TR(L"WAITING FOR GAME    ",L"AGUARDANDO PARTIDA    "));
         if(ator){
             p=digitos(p,pontos(s),1);*p++='/';p=digitos(p,limite(s),1);
             p=palavra(p,L"    •    ");
         }
-        p=relogio(p,minuto(LER(ultimo_ceu)),'h');p=palavra(p,L"    •    ");
+        p=relogio(p,minuto(LER(ultimo_ceu)),TR(':','h'));p=palavra(p,L"    •    ");
         p=digitos(p,LER(fps),1);p=palavra(p,L" FPS");*p=0;
         ITEM(raiz,TITULO,0,linha);
         if(escolher_tecla){
             p=palavra(linha,rotulo_tecla[escolher_tecla-1]);
-            p=palavra(p,L"   →   escolha uma ação");*p=0;
+            p=palavra(p,TR(L"   →   choose an action",L"   →   escolha uma ação"));*p=0;
             ITEM(raiz,TITULO,0,linha);
             ITEM(raiz,0,159,nome(159));ITEM(raiz,0,158,nome(158));
-        }else if(LER(falha_ini))ITEM(raiz,TITULO,0,L"Não foi possível salvar as preferências");
+        }else if(LER(falha_ini))ITEM(raiz,TITULO,0,TR(L"Could not save preferences",L"Não foi possível salvar as preferências"));
         else if(LER(aviso_id) && agora-LER(aviso_tempo)<7000){
             U aviso_atual=LER(aviso_id);
             if(aviso_atual)ITEM(raiz,TITULO,0,nome(aviso_atual));
         }else if(LER(pedido))ITEM(raiz,TITULO,0,nome(211));
         else if(ator==CARRO && (a&(MOTOR|TURBO))){
             U codigo=LER(estado_motor);
-            ITEM(raiz,TITULO,0,codigo==3?L"Impulso ativo":codigo==4?L"Limite de velocidade atingido":
-                 codigo==5?L"Aguardando a simulação":codigo==2?L"Ganhe velocidade para ativar":
-                 a&TURBO?L"Turbo pronto   •   segure Shift":L"Aceleração extra   •   W ou ↑");
-        }else if(ator)ITEM(raiz,TITULO,0,(a&PROTECAO)?L"Proteção conjunta ativa":nome(10+c));
+            ITEM(raiz,TITULO,0,codigo==3?TR(L"Boost active",L"Impulso ativo"):codigo==4?TR(L"Speed limit reached",L"Limite de velocidade atingido"):
+                 codigo==5?TR(L"Waiting for the simulation",L"Aguardando a simulação"):codigo==2?TR(L"Gain speed to activate",L"Ganhe velocidade para ativar"):
+                 a&TURBO?TR(L"Turbo ready   •   hold Shift",L"Turbo pronto   •   segure Shift"):TR(L"Extra acceleration   •   W or ↑",L"Aceleração extra   •   W ou ↑"));
+        }else if(ator)ITEM(raiz,TITULO,0,(a&PROTECAO)?TR(L"Player and vehicle protection active",L"Proteção conjunta ativa"):nome(10+c));
         SEPARAR(raiz);
         ACAO(raiz,90,ator?0:TITULO);
         if(ator==CARRO || escolher_tecla)ACAO(raiz,91,car);
@@ -580,87 +648,93 @@ static void menu(Handle h) {
         ABRIR();
         OP(50,pe);OP(83,MARCA(a&GOD));OP(51,MARCA(a&PE));OP(52,MARCA(a&REGEN));
         OP(93,MARCA(a&IMPACTO));
-        SEPARAR(sub);CAB(L"Movimento");
+        SEPARAR(sub);CAB(TR(L"Movement",L"Movimento"));
         OP(60,MARCA(!(a&(ANDAR|CORRER))));OP(61,MARCA(a&CORRER));OP(62,MARCA(a&ANDAR));
         SEPARAR(sub);
         OP(86,MARCA(!(a&(VELOZ|DOBRO))));OP(87,MARCA(a&VELOZ));OP(88,MARCA(a&DOBRO));
         SEPARAR(sub);OP(140,0);
-        FECHAR(L"&Jogador");
+        FECHAR(TR(L"&Player",L"&Jogador"));
         ABRIR();
         OP(80,pe);OP(53,pe);
         SEPARAR(sub);
         OP(95,MARCA(a&CONSERVAR));OP(96,MARCA(a&CONTINUA));OP(54,MARCA(a&AMMO));
         OP(81,MARCA(a&RAPIDO));OP(82,MARCA(a&HITKILL));
         SEPARAR(sub);OP(141,0);
-        FECHAR(L"&Armas e munição");
+        FECHAR(TR(L"&Weapons and ammo",L"&Armas e munição"));
         ABRIR();
         if(ator==PE){
-            p=palavra(linha,L"Em uso   •   ID ");p=digitos(p,LER(arma_atual),1);*p=0;CAB(linha);
-            CAB(L"Código da arma • capacidade");
-        }else CAB(L"Disponível a pé");
+            p=palavra(linha,TR(L"Equipped   •   ID ",L"Em uso   •   ID "));p=digitos(p,LER(arma_atual),1);*p=0;CAB(linha);
+            CAB(TR(L"Weapon ID • capacity",L"Código da arma • capacidade"));
+        }else CAB(TR(L"Available on foot",L"Disponível a pé"));
         for(U i=0;i<11;i++)OP(120+i,pe|MARCA(ator==PE && LER(arma_atual)==armas_id[i]));
-        FECHAR(L"&Equipar uma arma");
+        FECHAR(TR(L"&Equip a weapon",L"&Equipar uma arma"));
         ABRIR();
         OP(55,car);OP(104,car);OP(94,MARCA(a&OFICINA_ENTRADA));
         OP(84,MARCA(a&BLINDADO));OP(56,MARCA(a&CARRO));OP(57,MARCA(a&OFICINA));
-        SEPARAR(sub);CAB(L"Escolha um modo de aceleração");
+        SEPARAR(sub);CAB(TR(L"Choose an acceleration mode",L"Escolha um modo de aceleração"));
         OP(97,MARCA(!(a&(TURBO|MOTOR))));
         for(U i=1;i<=3;i++)OP(97+i,MARCA(((a&MOTOR)>>19)==i));
         OP(85,MARCA(a&TURBO));
         SEPARAR(sub);OP(142,0);
-        FECHAR(L"&Veículo");
+        FECHAR(TR(L"&Vehicle",L"&Veículo"));
         ABRIR();
-        CAB(L"Aproxime-se do alvo antes de marcar");
+        CAB(TR(L"Move closer before marking a target",L"Aproxime-se do alvo antes de marcar"));
         OP(101,ator?0:TITULO);OP(102,ator?0:TITULO);
         SEPARAR(sub);OP(103,LER(total_grupo)?0:TITULO);
-        p=palavra(linha,L"Escolta    ");p=digitos(p,LER(total_grupo),1);p=palavra(p,L"/6");*p=0;
+        p=palavra(linha,TR(L"Escort    ",L"Escolta    "));p=digitos(p,LER(total_grupo),1);p=palavra(p,L"/6");*p=0;
         FECHAR(linha);
         SEPARAR(raiz);
         ABRIR();
         for(U i=0;i<8;i++)OP(10+i,MARCA(c==i));
         SEPARAR(sub);
         OP(18,(!ator||LER(tornado_ativo)||LER(solicitar_tornado)?TITULO:0)|MARCA(LER(tornado_ativo)));
-        FECHAR(L"&Clima\tShift+F7");
+        FECHAR(TR(L"Wea&ther\tShift+F7",L"&Clima\tShift+F7"));
         ABRIR();OP(20,MARCA(!t));OP(27,MARCA(t>=7));SEPARAR(sub);
         OP(44,0);OP(28,0);OP(29,0);OP(45,0);SEPARAR(sub);
         for(U i=1;i<=6;i++)OP(20+i,MARCA(t==i));
-        FECHAR(L"&Horário do céu");
+        FECHAR(TR(L"Time of da&y",L"&Horário do céu"));
         ABRIR();
         for(U i=1;i<=6;i++)OP(30+i,MARCA(e==i));
-        FECHAR(L"Eventos &temporários");
+        FECHAR(TR(L"Timed eve&nts",L"Eventos &temporários"));
         if(e || escolher_tecla){
             U ms=decorrido(v,agora);
             U falta=(duracoes[e]-(ms<duracoes[e]?ms:0)+999)/1000;
-            p=palavra(linha,L"Parar evento   ");p=relogio(p,falta,':');*p=0;
+            p=palavra(linha,TR(L"Stop event   ",L"Parar evento   "));p=relogio(p,falta,':');*p=0;
             ITEM(raiz,0,30,linha);
         }
         ITEM(raiz,0,40,nome(40));SEPARAR(raiz);
         ACAO(raiz,42,MARCA(!LER(saldo_normal)));
         if(!escolher_tecla){
-            ABRIR();CAB(LER(manter_aberto)?L"Escolha a tecla, depois a ação":L"Escolha a tecla e abra F7 para atribuir");
+            ABRIR();CAB(LER(manter_aberto)?TR(L"Choose a key, then an action",L"Escolha a tecla, depois a ação"):TR(L"Choose a key, then reopen F7 to assign it",L"Escolha a tecla e abra F7 para atribuir"));
             for(U i=0;i<NATALHOS;i++){
                 U acao=LER(atalho[i]);
                 p=palavra(linha,rotulo_tecla[i]);p=palavra(p,L"    ");
-                p=palavra(p,acao?nome(acao):L"Livre");*p=0;
+                p=palavra(p,acao?nome(acao):TR(L"Unassigned",L"Livre"));*p=0;
                 ITEM(sub,0,INICIO_TECLAS+i,linha);
             }
             SEPARAR(sub);OP(143,0);SEPARAR(sub);
-            OP(145,MARCA(LER(manter_aberto)));CAB(L"Preferências salvas automaticamente");
-            FECHAR(L"Atalhos e &preferências");
+            OP(145,MARCA(LER(manter_aberto)));CAB(TR(L"Preferences saved automatically",L"Preferências salvas automaticamente"));
+            FECHAR(TR(L"&Shortcuts and preferences",L"Atalhos e &preferências"));
         }
         ABRIR();
-        p=palavra(linha,L"Impulsos ");p=digitos(p,LER(impulsos),1);p=palavra(p,L"   •   Acelerações ");
-        p=digitos(p,LER(aceleracoes),1);p=palavra(p,L"   •   Freios ");p=digitos(p,LER(freios),1);*p=0;
+        p=palavra(linha,TR(L"Boosts ",L"Impulsos "));p=digitos(p,LER(impulsos),1);p=palavra(p,TR(L"   •   Accelerations ",L"   •   Acelerações "));
+        p=digitos(p,LER(aceleracoes),1);p=palavra(p,TR(L"   •   Brakes ",L"   •   Freios "));p=digitos(p,LER(freios),1);*p=0;
         CAB(linha);
-        p=palavra(linha,L"Bloqueios ");p=digitos(p,LER(bloqueios),1);p=palavra(p,L"   •   Reparos ");
-        p=digitos(p,LER(reparos),1);p=palavra(p,L"   •   Recuperações ");p=digitos(p,LER(restauracoes),1);*p=0;
+        p=palavra(linha,TR(L"Blocks ",L"Bloqueios "));p=digitos(p,LER(bloqueios),1);p=palavra(p,TR(L"   •   Repairs ",L"   •   Reparos "));
+        p=digitos(p,LER(reparos),1);p=palavra(p,TR(L"   •   Restores ",L"   •   Recuperações "));p=digitos(p,LER(restauracoes),1);*p=0;
         CAB(linha);
         if(ator==CARRO && (a&TURBO) && LER(turbo_shift) && !LER(impulsos))
-            CAB(L"Shift recebido • sem impulso até agora");
-        if(a&HITKILL && !LER(acertos))CAB(L"Hitkill • nenhum disparo aplicado ainda");
-        if(ator==PE && (a&CONTINUA) && !LER(arsenal_atual))CAB(L"Equipe uma arma primeiro");
+            CAB(TR(L"Shift detected • no boost yet",L"Shift recebido • sem impulso até agora"));
+        if(a&HITKILL && !LER(acertos))CAB(TR(L"One-hit kills • no shots affected yet",L"Hitkill • nenhum disparo aplicado ainda"));
+        if(ator==PE && (a&CONTINUA) && !LER(arsenal_atual))CAB(TR(L"Equip a weapon first",L"Equipe uma arma primeiro"));
         SEPARAR(sub);OP(70,0);OP(71,MARCA(LER(detalhar)));OP(144,0);
-        FECHAR(L"&Diagnóstico");
+        FECHAR(TR(L"&Diagnostics",L"&Diagnóstico"));
+        if(!escolher_tecla){
+            ABRIR();
+            ITEM(sub,MARCA(!LER(portuguese)),146,L"English");
+            ITEM(sub,MARCA(LER(portuguese)),147,L"Português (Brasil)");
+            FECHAR(L"&Language / Idioma");
+        }
         SEPARAR(raiz);ACAO(raiz,43,0);
     }
 #undef CAB
@@ -695,7 +769,7 @@ fim:
 }
 Q eventos_janela(Handle h,U msg,Q tecla,Q info) {
     if(msg==1 || (msg==0x100 && h==window)) iniciar();
-    if(msg==0x10 && h==window && LER(pronto)) registrar("Fechamento solicitado",0);
+    if(msg==0x10 && h==window && LER(pronto)) registrar(TR("Close requested","Fechamento solicitado"),0);
     if(h==window && h && (msg==8 || msg==0x1c || msg==0x10)){
         teclas_livres();escolher_tecla=0;
     }
@@ -738,9 +812,9 @@ Q eventos_janela(Handle h,U msg,Q tecla,Q info) {
     }
     return wnd(h,msg,tecla,info);
 }
-// A previsão do jogo é um vetor de oito floats. Mantemos a simulação de
-// iluminação, sombras, partículas, altitude e som a cargo do próprio motor.
-// Névoa, força, fase, ganho, cobertura inicial/final, mistura, tipo de nuvem.
+// The forecast is an array of eight floats. The engine handles
+// lighting, shadows, particles, altitude and sound.
+// Fog, strength, phase, gain, start/end coverage, blend, cloud type.
 static const float perfis[][8]={
     {0,0,0,0,0,0,0,0},
     {0.00f,0,0,0.45f,0.015f,0.015f,0,0.28f},
@@ -786,7 +860,7 @@ Q eventos_ceu(Q *ctx,Q destino) {
     PUBLICAR(natural_ceu,natural);
     amostrar(agora);
     if(!v)return __wrap_arm_call(ctx,destino);
-    // O ciclo absoluto em 0x9d00f4, usado pelas missões, nunca é alterado.
+    // Keep the absolute mission clock at 0x9d00f4 untouched.
     Quadro anterior=quadro;
     quadro=(Quadro){ctx,clima};
     if(hora!=natural) RELOGIO=hora;
@@ -807,7 +881,7 @@ Q eventos_previsao(Q *ctx,Q destino) {
 Q eventos_chuva(Q *ctx,Q destino) {
     Q resposta=__wrap_arm_call(ctx,destino);
     if(destino==0x5ccb40 && quadro.ctx==ctx && quadro.clima>=3 && quadro.clima<=5 && REDE<2) {
-        // Corrige somente a amostra no jogador, preservando as oito vizinhas.
+        // Adjust only the player sample and keep the eight neighboring samples.
         float *peso=(float *)((unsigned char *)ctx+0x110);
         if(*peso<0.96f) *peso=0.96f;
     }

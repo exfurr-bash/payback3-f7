@@ -28,8 +28,11 @@ static U modificador;
 static short MS estado(int i){return i==modificador?-32768:0;}
 static U MS retangulo(Q h,int *r){r[0]=100;r[1]=50;r[2]=1300;r[3]=850;return 1;}
 static Q MS criar_menu(void){return ++menus;}
+static U rain_language,checked_language;
 static int MS item(Q h,U f,Q id,W *nome){
  assert(h && ((f==0x800) || (nome && *nome)));
+ if(!(f&16) && id==14) rain_language=nome[0]=='R'?1:nome[0]=='C'?2:0;
+ if(!(f&16) && (id==146 || id==147) && (f&8))checked_language=id;
  if(id==escolhido && !(f&16)){assert(!(f&3));ativos++;}
  itens++;return 1;
 }
@@ -132,12 +135,12 @@ static Q MS arm(Q*c,Q dest){
  case 0x50b1d0:return c[0]=0x12345;
  case 0x779bc4:assert(c[0]==0xa5);return adicionar(c);
  case 0x77e9d4:return saldo(c);
- default:fprintf(stderr,"Chamada inesperada %lx\n",dest);abort();
+ default:fprintf(stderr,"Unexpected call %lx\n",dest);abort();
  }
 }
 struct Sim {char nome[48];Q endereco;};
 static struct Sim syms[128];
-static Q buscar(char *nome){for(int i=0;syms[i].endereco;i++)if(!strcmp(nome,syms[i].nome))return syms[i].endereco;fprintf(stderr,"Falta %s\n",nome);abort();}
+static Q buscar(char *nome){for(int i=0;syms[i].endereco;i++)if(!strcmp(nome,syms[i].nome))return syms[i].endereco;fprintf(stderr,"Missing %s\n",nome);abort();}
 static void stub(char *nome,void *f){
  Q p=buscar(nome);
  if(!strncmp(nome,"__imp_",6))V(Q,p)=(Q)f;
@@ -148,7 +151,7 @@ typedef Q (MS *Janela)(Q,U,Q,Q);
 static Janela janela;
 static Premio ceu;
 static void clicar(U id){
- itens=0;ativos=0;escolhido=id;U antes=tela;
+ rain_language=checked_language=0;itens=0;ativos=0;escolhido=id;U antes=tela;
  assert(janela(1,0x100,0x76,0)==0);
  assert(tela==antes+1 && ativos==1);
  assert(V(U,buscar("look_locked"))==1);
@@ -179,12 +182,12 @@ static void testar(){
  float p[8];
  for(U i=0;i<=7;i++){
     clicar(10+i);p[i]=rodar(4320000);
-    printf("modo %d | chuva %.4f | cobertura %.4f | base da nuvem %.1f\n",i,p[i],V(float,0x700200),V(float,0x700214));
+    printf("mode %d | rain %.4f | coverage %.4f | cloud base %.1f\n",i,p[i],V(float,0x700200),V(float,0x700214));
     fflush(stdout);
  }
  assert(p[0]==natural && p[1]==0 && p[2]==0 && p[3]>0 && p[3]<0.15 && p[4]>0.15 && p[4]<0.48 && p[5]>0.48);
  clicar(15); U horas[]={4320000,2592000,3888000,5184000,7668000,8208000,0};
- for(U h=0;h<=6;h++){clicar(20+h);assert(rodar(horas[h])==p[5]);if(h==3)assert(V(unsigned char,0x339ef14)==0);if(h==6)assert(V(unsigned char,0x339ef14)==1);printf("tempo %d, noite %d, luz %.3f\n",h,V(unsigned char,0x339ef14),V(float,0x339ef18));}
+ for(U h=0;h<=6;h++){clicar(20+h);assert(rodar(horas[h])==p[5]);if(h==3)assert(V(unsigned char,0x339ef14)==0);if(h==6)assert(V(unsigned char,0x339ef14)==1);printf("time %d, night %d, light %.3f\n",h,V(unsigned char,0x339ef14),V(float,0x339ef18));}
  assert(p[6]==0 && p[7]==0);
  clicar(35);rodar(16*432000);tick+=60000;rodar(18*432000);tick+=60000;rodar(0);
  clicar(36);rodar(4*432000);tick+=150000;rodar(0);
@@ -203,7 +206,7 @@ static void testar(){
  clicar(15);clicar(26);V(U,0x3038bdc)=3;assert(rodar(4320000)==natural);clicar(41);assert(itens==2);
  V(U,0x3038bdc)=0;assert(rodar(4320000)==natural);
  tick=0xfffffff0u;clicar(32);tick+=60000;assert(rodar(0)==p[5]);tick+=120000;assert(rodar(4320000)==natural);
- printf("OK: F7, %u menus, 6 horarios, 6 eventos, retorno, bloqueio online e volta do contador de ms.\n",tela);
+ printf("OK: F7, %u menus, six times of day, six events, reset, online lockout and timer wraparound.\n",tela);
  n_ini=0;reiniciar();tick=10000;V(U,0x339efe0)=0;
 }
  #define HP V(short,a+0x600)
@@ -267,7 +270,7 @@ int main(int argc,char**argv){
  contexto[0]=165;contexto[1]=3;adicionar(contexto);
  assert(*ganho==11 && *gasto_real==7 && LER_MOEDAS()==99999);
  clicar(42);assert(LER_MOEDAS()==4);
- puts("OK: 10 mil gastos virtuais, consulta de preço, saldo real, ganho normal, F7, sala online e perfil inativo.");
+ puts("OK: 10,000 virtual purchases, price checks, real balance, regular earnings, F7, online room and inactive profile.");
  Q a=0x1a00000,modelo=0x1a10000;
  V(Q,a+0x18)=modelo;V(uint8_t,modelo+0x41)=1;V(uint8_t,a+0x7e4)=2;
  V(Q,buscar("stride_actor"))=a;V(U,0x339efe0)=0;
@@ -298,9 +301,9 @@ int main(int argc,char**argv){
  clicar(56);PASSO();assert(HP==400);
  HP=7;V(U,0x3038bdc)=2;PASSO();assert(HP==7);V(U,0x3038bdc)=0;PASSO();assert(HP==400);
  clicar(70);assert(strstr(ultimo,"HP=400/400"));
- clicar(71);U ant=logs;tick+=3100;rodar(4320000);assert(logs>ant && strstr(ultimo,"Estado"));
+ clicar(71);U ant=logs;tick+=3100;rodar(4320000);assert(logs>ant && strstr(ultimo,"Status"));
  clicar(43);V(U,0x339efe0)=0;HP=10;PASSO();assert(HP==10 && LER_MOEDAS()==4);
- puts("OK: vida, regeneração, capacidade nativa de 11 reservas, reparo, movimento, diagnóstico e desligamento.");
+ puts("OK: Health, regeneration, eleven native ammo slots, repairs, movement, diagnostics and reset.");
  testar_partida(a,modelo,max);
  testar_explosoes(a);
  testar_ux(a,modelo,max,ids);

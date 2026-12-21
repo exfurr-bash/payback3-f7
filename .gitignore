@@ -1,7 +1,10 @@
-# Lista permitida. Mantenha jogo, backups, objetos, saves e logs fora do Git.
+# Allow only source code and documentation. Exclude game files, backups, logs and saves.
 *
 !/.gitignore
 !/README.md
+!/README.pt-BR.md
+!/install.py
+!/test.sh
 !/instalar.py
 !/testar.sh
 !/docs/

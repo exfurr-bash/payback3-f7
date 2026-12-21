@@ -1,37 +1,38 @@
-"""Perfil Realista. Reaproveita as texturas, o TAA e os passes de luz do porte."""
+"""Realistic profile. Reuse the textures, TAA and lighting passes of the port."""
+from Menu.pb3_i18n import tr
 from struct import pack_into, unpack_from
 from .efeitos import constantes, indireta, localizar, sombras, substituir, taa, tonemap
 
 
 def escala(b, beta, dt, dr):
-    # Defaults de NativeScale, ScaleFloor e ScaleTarget. O jogo continua
-    # lendo as opções explícitas do usuário e o F10 permanece disponível.
+    # Defaults for NativeScale, ScaleFloor and ScaleTarget. Explicit user
+    # preferences still take precedence and F10 stays available.
     tabela = (0x1cbdfc0 if beta else 0x1ca3580) - dr
     piso = tabela + (21 if beta else 19)*4
     if unpack_from('<3I', b, tabela) != (0, 1, 1) or unpack_from('<2I', b, piso) != (2, 0):
-        raise ValueError('Tabela de vídeo desconhecida')
+        raise ValueError(tr('Unknown video settings table', 'Tabela de vídeo desconhecida'))
     pack_into('<I', b, tabela+4, 0)
     pack_into('<2I', b, piso, 1, 0)  # pc_sync: 60+10*1 %, 30+15*0 fps.
     if beta:
-        # Nesta versão dois valores padrão vêm de instruções em wmain.
-        # O modo de compatibilidade continua livre para preferir 60% e 30 fps.
+        # This version sets two defaults in wmain.
+        # Compatibility mode may still choose 60% and 30 FPS.
         i, j = 0x4080f-dt, 0x4087c-dt
         if b[i:i+6] != bytes.fromhex('41 b8 03 00 00 00') or b[j:j+5] != bytes.fromhex('45 01 c0 eb 94'):
-            raise ValueError('Inicialização de vídeo desconhecida')
+            raise ValueError(tr('Unrecognized video initialization', 'Inicialização de vídeo desconhecida'))
         pack_into('<I', b, i+2, 1)
         b[j:j+3] = bytes.fromhex('45 31 c0')  # xor r8d,r8d
 
 
 def luz(t):
-    # Duas leituras adicionais do mapa ESM, como no Equilibrado. A aparência
-    # dos materiais e a perspectiva atmosférica não exigem novas texturas.
+    # Use two extra ESM samples as in Balanced. Material appearance
+    # and atmospheric perspective require no additional textures.
     t = sombras(t, False)
     t = constantes(t, dict(ar=.095, polido=.13, aspero=.7, brilho=.18, perda=.055), """
 %real_unidade = OpConstantComposite %v3float %float_1 %float_1 %float_1
 %real_zero = OpConstantComposite %v3float %float_0 %float_0 %float_0""")
     ar = localizar(t, r'^OpStore %tAir_1 (%\d+)$')
-    # T' = T - k*T*(1-T). Mantém a cor física do céu e os extremos de
-    # visibilidade, com mais profundidade em planos distantes intermediários.
+    # T' = T - k*T*(1-T). Preserve sky color and visibility endpoints
+    # while adding depth at intermediate distances.
     t = substituir(t, ar[0]+'\n', f"""%real_t = OpExtInst %v3float %1 FClamp {ar[1]} %real_zero %real_unidade
 %real_nevoa = OpFSub %v3float %real_unidade %real_t
 %real_meio = OpFMul %v3float %real_t %real_nevoa
@@ -40,8 +41,8 @@ def luz(t):
 OpStore %tAir_1 %real_ar
 """)
     mat = localizar(t, r'^OpStore %specFresnel (%\d+)\n(%\d+) = OpLoad %v3float %diffuseAlbedo$')
-    # Aumentar reflexo principalmente em ângulos rasantes de superfícies
-    # polidas, atenuando o componente difuso nessa mesma região.
+    # Increase grazing reflections on polished surfaces and reduce
+    # the diffuse contribution in that region.
     return substituir(t, mat[0], f"""%real_r = OpLoad %float %roughness
 %real_rug = OpExtInst %float %1 SmoothStep %gfx_polido %gfx_aspero %real_r
 %real_liso = OpFSub %float %float_1 %real_rug
@@ -62,8 +63,8 @@ OpStore %specFresnel %real_fresnel
 
 
 def filme(t):
-    # Usar a nitidez seletiva já existente e substituir somente o tratamento
-    # SDR final. O mapeamento de brilho original e a exposição são preservados.
+    # Reuse selective sharpening and replace only the final SDR
+    # treatment. Preserve the original brightness mapping and exposure.
     fonte = localizar(t, r'^OpStore %OUT_Colour (%\d+)$')[1]
     t = tonemap(t, False)
     inicio = t.index('%gfx_c = OpExtInst %v3float %1 FClamp ')
@@ -102,8 +103,8 @@ def filme(t):
 %real_mix = OpFAdd %v3float %real_base %real_croma
 %gfx_sdr = OpExtInst %v3float %1 FClamp %real_mix %gfx_preto %gfx_branco
 """ + t[fim:]
-    # O mesmo multiplicador nos três canais evita que as áreas brilhantes
-    # mudem de matiz pela saturação prematura de um único canal.
+    # Scaling all three channels together prevents hue shifts when
+    # a single channel would otherwise clip early.
     return constantes(t, dict(joelho=.865, margem=.135, baixa=.22, alta=.62,
                               escuro=.135, claro=.16, saturacao=1.03, forca=.095))
 

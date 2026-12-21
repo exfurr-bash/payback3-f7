@@ -1,66 +1,70 @@
-# Payback 3 · Menu F7
+# Payback 3 · F7 Mod Menu
 
-Mod independente para partidas locais no porte Windows x64 de Payback 3. Durante a partida, pressione **F7** para ajustar o clima e a hora, iniciar eventos, configurar o jogador e os veículos ou personalizar os atalhos. Os perfis gráficos são opcionais.
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-Este repositório contém os fontes do mod, os geradores, os inicializadores para Wine, os testes e os guias. Você precisa da sua própria instalação do jogo. Os executáveis, a biblioteca Android, os recursos gráficos e de áudio, os saves e os backups ficam fora do Git.
+Set the weather and time of day, start a tornado, adjust player and vehicle settings, and assign shortcuts during local play. Three optional graphics profiles add noise reduction, softer shadows and sharper reflections.
 
-## Instalação no Linux x64
+Press **F7** during a local game to open the menu. English is the default. To switch languages, select **F7 → Language / Idioma → Português (Brasil)**. The menu saves your choice in `PB3-F7.ini` and shares it across graphics profiles. The launchers read it the next time you start the game.
 
-1. Feche o jogo e faça uma cópia de segurança de `game-data`. Mantenha a instalação do jogo fora da pasta do repositório.
-2. Tenha Python 3.9 ou superior, Clang com destino Windows x64 e Bash. Para abrir o jogo no Linux, use Wine. Os perfis gráficos requerem também `spirv-dis`, `spirv-as` e `spirv-val` do SPIRV-Tools.
-3. Na raiz do repositório, defina `JOGO` com o caminho da pasta que contém `Payback 3.exe`, `libpayback3.so` e `assets`. Escolha uma das duas instalações abaixo.
+This independent mod targets the Windows x64 port of Payback 3. **You need your own copy of the game.** The repository contains the mod source, build tools, Wine launchers, tests and guides. It excludes game binaries, assets, saves and backups.
 
-```bash
-JOGO="/caminho/para/Payback 3 - 1.2.1 Beta"
+## Install on Linux x64
 
-# Menu F7 com o visual padrão
-python3 -B instalar.py "$JOGO"
-
-# Menu F7 e os três perfis gráficos
-python3 -B instalar.py "$JOGO" --graficos
-```
-
-O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita a beta 1.2.1 e a compilação anterior identificada em [Menu/montar.py](Menu/montar.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
-
-## Como jogar
-
-Execute um inicializador por vez. Acrescente `--debug` para registrar o diagnóstico no terminal e em arquivo.
+1. Close the game and back up `game-data`. Keep the game outside this repository. To upgrade, move previous F7 executables and launcher scripts, including `salvar.py` and `pb3_i18n.py` if present, into a separate folder. Keep your original game files, `PB3-F7.ini` and `Backups F7` in place.
+2. Install Python 3.9 or newer, Clang with Windows x64 target support, Bash and Wine. The graphics profiles also require `spirv-dis`, `spirv-as` and `spirv-val` from SPIRV-Tools.
+3. From the repository root, set `GAME` to the folder containing `Payback 3.exe`, `libpayback3.so` and `assets`. Choose one installation command.
 
 ```bash
-"$JOGO/Jogar com mod.sh"
-"$JOGO/Jogar com gráficos.sh"
-"$JOGO/Jogar com gráficos.sh" --qualidade
-"$JOGO/Jogar Realista.sh" --debug
+GAME="/path/to/Payback 3 - 1.2.1 Beta"
+
+# F7 with the original graphics
+python3 -B install.py "$GAME"
+
+# F7 with all three graphics profiles
+python3 -B install.py "$GAME" --graphics
 ```
 
-| Atalho padrão | Ação |
+The installer checks the executable and library hashes, builds F7 locally and writes new files next to the game. It recognizes 1.2.1 Beta and the earlier build listed in [Menu/montar.py](Menu/montar.py). You only need one installation. If an output file differs, the installer stops before writing any files. Move the conflicting file aside and try again.
+
+## Play
+
+Run one launcher at a time. Add `--debug` to see diagnostic output in the terminal and save it to a log.
+
+```bash
+"$GAME/Play with F7.sh"
+"$GAME/Play with graphics.sh"
+"$GAME/Play with graphics.sh" --quality
+"$GAME/Play Realistic.sh" --debug
+```
+
+| Default shortcut | Action |
 | --- | --- |
-| F7 | Abrir o menu |
-| Shift + F7 | Alternar o clima |
-| Ctrl + F7 | Restaurar clima e hora |
-| Ctrl + F8 | Curar o jogador ou reparar o veículo |
-| Ctrl + F9 | Frear o veículo |
+| F7 | Open the menu |
+| Shift + F7 | Cycle through weather presets |
+| Ctrl + F7 | Restore natural weather and time |
+| Ctrl + F8 | Heal or repair |
+| Ctrl + F9 | Brake |
 
-**O saldo virtual começa ativo.** Desmarque **Moedas infinitas** no menu se preferir usar o saldo normal. As compras locais podem alterar seu progresso. Os efeitos de partida do menu são suspensos em salas online.
+**Infinite coins starts enabled.** Uncheck it to use your regular balance. Local purchases can still change your progress. Gameplay changes are suspended in online rooms.
 
-Os inicializadores tentam manter os cinco últimos estados distintos de progresso em `Backups F7`. Abrir um executável diretamente pula essa etapa. As preferências do mod ficam em `PB3-F7.ini`.
+The launchers keep up to five distinct save backups in `Backups F7`. Opening an executable directly skips the backup. Open `Payback 3.exe` to play without F7. The original Portuguese launcher names and flags still work. Set `PB3_LANG=pt-BR` or `PB3_LANG=en` to override the language of terminal tools independently of the in-game preference.
 
-- [Menu, atalhos, limitações e recuperação do progresso](docs/menu.md)
-- [Perfis Equilibrado, Qualidade e Realista](docs/graficos.md)
-- [Correção de compatibilidade da beta sem o menu](docs/compatibilidade.md)
+- [Menu reference, shortcuts and save recovery](docs/menu.md)
+- [Balanced, Quality and Realistic graphics profiles](docs/graphics.md)
+- [Standalone compatibility fix for the beta](docs/compatibility.md)
 
-## Testes e verificação
+## Test and verify
 
-Com GCC e Python, o primeiro comando testa o fluxo de arquivos temporários, as cópias de segurança e os quatro modos de inicialização com Wine simulado. O segundo acrescenta a compilação e os testes com a sua cópia do jogo. O terceiro recompila e compara os arquivos já instalados sem gravar na pasta do jogo. Omita `--graficos` para conferir apenas a instalação básica.
+The first command uses GCC and Python to check temporary streams, backups and both sets of launchers with simulated Wine. The second adds integration tests using your game files. The third rebuilds and compares the installed files without writing to the game directory. Omit `--graphics` to check the basic installation.
 
 ```bash
-sh testar.sh
-sh testar.sh "$JOGO"
-python3 -B instalar.py "$JOGO" --graficos --verificar
+sh test.sh
+sh test.sh "$GAME"
+python3 -B install.py "$GAME" --graphics --verify
 ```
 
-Os ensaios de integração rodam em Linux x64 e usam rotinas da cópia local com janela, entrada e entidades simuladas. Animações, física e desempenho precisam de avaliação em partida. Versões diferentes do compilador ou do SPIRV-Tools podem produzir arquivos diferentes.
+The integration tests run on Linux x64. They exercise local game routines with simulated window, input and entity data. Check animation, physics and performance in a live game. Different compiler and SPIRV-Tools versions can produce different files.
 
-## O que pode entrar no Git
+## Contributing
 
-Mantenha apenas os fontes e a documentação do projeto. O instalador obtém os módulos gráficos da cópia local durante a execução. Os executáveis gerados também contêm partes do jogo e devem ficar fora do repositório. Ao relatar um problema, remova caminhos pessoais, identificadores e dados de partida dos trechos de diagnóstico.
+Keep game files out of Git. The graphics generator reads shader modules from your installation at build time. Generated executables contain parts of the game and must remain local. Remove personal paths, identifiers and save data from any diagnostic excerpts you share.

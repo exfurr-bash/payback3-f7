@@ -1,0 +1,53 @@
+# Graphics profiles
+
+**English** · [Português (Brasil)](graphics.pt-BR.md) · [Installation](../README.md)
+
+Start **Play Realistic.sh** for the Realistic profile. **Play with graphics.sh** starts Balanced by default. Press **F7** to open the mod menu in any profile. Restart the game to switch profiles because the port loads shaders at startup.
+
+| Profile | Requested anisotropic filtering | Extra ESM shadow samples | Noise reduction |
+| --- | --- | --- | --- |
+| Balanced | 8× | 2 | Moderate |
+| Quality | 16× | 4 | Stronger |
+| Realistic | 8× | 2 | Moderate |
+
+Actual filtering depends on your GPU, materials and compatibility settings. All profiles respect the options to reduce or disable filtering.
+
+## Realistic
+
+Realistic softens bright highlights from headlights and the sky in SDR output, adjusts saturation based on brightness and increases atmospheric depth. Direct light reflections vary with camera angle and surface roughness. Temporal anti-aliasing (TAA) and shadow smoothing use the Balanced settings.
+
+Adaptive resolution starts with a **30 FPS target** and **70% to 100% scaling** on each axis. At 1920 × 1080, the lower bound is roughly 1344 × 756 for the scene. The game may round dimensions for alignment. Lowering resolution reduces rendering load, but frame rates can still drop below 8 FPS, especially during loading or CPU stalls.
+
+Press **F10** to toggle adaptive and native resolution. Saved settings in `game-data/pc-controls.ini` and the `PB3_NATIVE_SCALE` environment variable can override the default. In the beta log, `native=0` indicates adaptive resolution. The installer leaves your controls file untouched.
+
+On exit, the launcher summarizes performance if the game wrote FPS samples to `Payback3.log`. A 120-frame average can hide stutter, so the summary also counts samples containing a frame over 125 ms, including loading screens. Use `--debug` to write **PB3-Realista.log**. The previous log moves to **PB3-Realista-anterior.log**.
+
+## Launch from a terminal
+
+Run one command from the game directory.
+
+```bash
+./"Play Realistic.sh"
+./"Play Realistic.sh" --debug
+./"Play with graphics.sh"
+./"Play with graphics.sh" --quality
+./"Play with graphics.sh" --debug
+./"Play with graphics.sh" --quality --debug
+```
+
+Balanced and Quality print diagnostics to the terminal and **PB3-Graficos.log**. The previous log moves to **PB3-Graficos-anterior.log**. Search for `anisotropy override` to see the selected limit. The line `PC shader: native_taa.spv` indicates that the module loaded. TAA must be active in the game for the effect to appear.
+
+Open **Play with F7.sh** for the original graphics with the mod menu. All profiles in one installation share the same saves.
+
+## Rendering changes
+
+- With TAA enabled, the spatial filter samples four neighboring pixels and gives less weight to different colors. The temporal filter uses frame history and responds faster to large changes. The original history rejection logic stays active.
+- Indirect lighting uses less quantization noise. Some noise remains to reduce banding in gradients.
+- Sharpening follows local contrast. SDR output gets a mild contrast curve and a small saturation increase. Extended dynamic range output stays unchanged.
+- Directional ESM shadows are softer. Reflections use more detail from the environment map on smooth surfaces. Draw distance stays unchanged.
+
+## Compare profiles
+
+The generator validates 26 SPIR-V modules per profile for Vulkan 1.1. This checks shader structure. Measure performance on your own GPU by comparing the same location, time, weather and resolution. Watch moving car outlines, shadows on the road and reflections. Reopen F7 to refresh the FPS estimate. If you see ghosting or lose performance, try Balanced or the original graphics.
+
+To compare installed files against a fresh build, follow the [verification instructions](../README.md#test-and-verify).

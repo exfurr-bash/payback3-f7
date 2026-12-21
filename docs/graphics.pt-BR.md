@@ -1,5 +1,7 @@
 # Payback 3 com gráficos ajustados
 
+[English](graphics.md) · **Português (Brasil)**
+
 Para usar o perfil **Realista**, abra **Jogar Realista.sh** na pasta da versão desejada. **Jogar com gráficos.sh** continua abrindo o **Equilibrado** por padrão. O menu **F7** continua disponível na partida. A troca de perfil exige fechar e abrir o jogo, pois o porte carrega os shaders ao iniciar.
 
 | Perfil | Filtragem anisotrópica solicitada | Amostras extras nas sombras ESM | Redução de ruído |
@@ -48,4 +50,4 @@ Para voltar ao visual anterior com F7, abra **Jogar com mod.sh**. Os perfis da m
 
 O gerador valida 26 módulos SPIR-V por perfil para Vulkan 1.1. O teste estrutural não mede o desempenho da sua GPU. Para comparar os perfis, mantenha o local, o horário, o clima e a resolução. Observe os contornos dos carros em movimento, as sombras no asfalto e os reflexos. Reabra o F7 para atualizar a estimativa de FPS. Se aparecerem rastros ou houver perda de desempenho, teste o Equilibrado ou o menu sem alterações gráficas.
 
-Para conferir se os arquivos instalados correspondem a uma nova compilação, consulte as [instruções de verificação](../README.md).
+Para conferir se os arquivos instalados correspondem a uma nova compilação, consulte as [instruções de verificação](../README.pt-BR.md).

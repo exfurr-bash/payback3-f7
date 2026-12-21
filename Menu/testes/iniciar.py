@@ -1,53 +1,62 @@
-"""Valida a seleção dos executáveis e as cópias sem abrir o jogo real."""
+"""Test both sets of launcher names using a temporary directory and a fake Wine."""
+import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
+import shutil
 from subprocess import run
+import sys
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
-import os,shutil,sys
 
-root=Path(__file__).resolve().parents[2]
-fontes={
-    'salvar.py':root/'Menu/salvar.py',
-    'Jogar com mod.sh':root/'Menu/iniciar.sh',
-    'Jogar com gráficos.sh':root/'Graficos/iniciar.sh',
-    'Jogar Realista.sh':root/'Graficos/iniciar-realista.sh',
-}
-for instalado in [Path(arg).resolve() for arg in sys.argv[1:]] or [None]:
-    def origem(nome):
-        return instalado/nome if instalado else fontes[nome]
+root = Path(__file__).resolve().parents[2]
+launches = [
+    ('Play with F7.sh', 'Jogar com mod.sh', [], [], 'Menu'),
+    ('Play with graphics.sh', 'Jogar com gráficos.sh', [], [], 'Graficos Equilibrado'),
+    ('Play with graphics.sh', 'Jogar com gráficos.sh', ['--quality'], ['--qualidade'], 'Graficos Qualidade'),
+    ('Play Realistic.sh', 'Jogar Realista.sh', [], [], 'Graficos Realista'),
+]
+for installation in [Path(arg).resolve() for arg in sys.argv[1:]] or [None]:
     with TemporaryDirectory() as tmp:
-        p=Path(tmp)
-        (p/'assets').mkdir()
-        (p/'libpayback3.so').touch()
-        (p/'game-data').mkdir()
-        shutil.copy2(origem('salvar.py'),p/'salvar.py')
-        wine=p/'wine'
+        folder = Path(tmp)
+        (folder/'assets').mkdir()
+        (folder/'libpayback3.so').touch()
+        (folder/'game-data').mkdir()
+        for name in ('salvar.py', 'pb3_i18n.py'):
+            shutil.copy2((installation or root/'Menu')/name, folder/name)
+        wine = folder/'wine'
         wine.write_text('''#!/usr/bin/env bash
-if [[ "$1" == --version ]]; then echo "Teste de inicialização";exit 0;fi
-[[ "$1" == "$JOGO_TESTADO" && "$2" == 'com espaço' && "$PB3_MENU_DEBUG" == 1 ]] || exit 21
+if [[ "$1" == --version ]]; then echo "Test launcher"; exit 0; fi
+[[ "$1" == "$EXPECTED_GAME" && "$2" == 'with spaces' && "$PB3_MENU_DEBUG" == 1 ]] || exit 21
 test -f "game-data/Payback.ini" || exit 22
 echo 'Frame 121: 7.8 fps, worst 153.0 ms, stalls >50ms=7/120, scene=70%' > Payback3.log
 exit 17
 ''')
         wine.chmod(0o755)
-        for i,(arquivo,opcao,executavel) in enumerate([
-              ('Jogar com mod.sh',[],'Menu'),
-              ('Jogar com gráficos.sh',[],'Graficos Equilibrado'),
-              ('Jogar com gráficos.sh',['--qualidade'],'Graficos Qualidade'),
-              ('Jogar Realista.sh',[],'Graficos Realista')]):
-            script=p/arquivo
-            shutil.copy2(origem(arquivo),script)
-            run(['bash','-n',str(script)],check=True)
-            jogo=f'Payback 3 - {executavel}.exe'
-            if instalado: assert (instalado/jogo).is_file()
-            (p/jogo).touch()
-            (p/'game-data/Payback.ini').write_bytes(bytes([65+i]))
-            ambiente=dict(os.environ,PATH=tmp+':'+os.environ['PATH'],JOGO_TESTADO='./'+jogo)
-            t=run([script,'--debug',*opcao,'com espaço'],env=ambiente,text=True,capture_output=True)
-            assert t.returncode==17 and 'Progresso salvo' in t.stdout,t
-            backups=sorted((p/'Backups F7').glob('partida-*.zip'))
-            assert len(backups)==i+1
-            with ZipFile(backups[-1]) as z:
-                assert z.read('game-data/Payback.ini')==bytes([65+i])
-            if 'Realista' in arquivo:assert '8 FPS = 1' in t.stdout
-        print(instalado.name if instalado else 'Fontes','OK: quatro inicializações simuladas, diagnóstico, backup e código de saída.')
+        for pt in (0, 1):
+            if pt:
+                (folder/'PB3-F7.ini').write_bytes(b'[F7]\r\nLanguage=1\r\n')
+            for i, (en_name, pt_name, en_args, pt_args, build) in enumerate(launches):
+                name, args = (pt_name, pt_args) if pt else (en_name, en_args)
+                script = folder/name
+                shutil.copy2(installation/name if installation else root/'Menu/launch.sh', script)
+                run(['bash', '-n', script], check=True)
+                exe = f'Payback 3 - {build}.exe'
+                if installation:
+                    assert (installation/exe).is_file()
+                (folder/exe).touch()
+                save = bytes([65 + 4*pt + i])
+                (folder/'game-data/Payback.ini').write_bytes(save)
+                env = dict(os.environ, PATH=tmp+':'+os.environ['PATH'], EXPECTED_GAME='./'+exe)
+                env.pop('PB3_LANG', None)
+                help_text = run([script, '--help'], env=env, text=True, capture_output=True, check=True)
+                assert ('Uso ' if pt else 'Usage ') in help_text.stdout
+                result = run([script, '--debug', *args, 'with spaces'], env=env, text=True, capture_output=True)
+                assert result.returncode == 17, result
+                assert ('Progresso salvo' if pt else 'Progress backed up') in result.stdout, result
+                assert ('Wine encerrado' if pt else 'Wine exited') in result.stdout, result
+                backups = sorted((folder/'Backups F7').glob('partida-*.zip'))
+                assert len(backups) == min(5, 4*pt+i+1)
+                with ZipFile(backups[-1]) as z:
+                    assert z.read('game-data/Payback.ini') == save
+                if build.endswith('Realista'):
+                    assert ('abaixo de 8 FPS = 1' if pt else 'below 8 FPS = 1') in result.stdout, result
+        print('OK: eight simulated launches, both languages, debug logs, backups and exit codes.')

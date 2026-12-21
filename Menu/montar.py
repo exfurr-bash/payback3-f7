@@ -1,5 +1,9 @@
-"""Liga o objeto COFF somente às duas compilações conhecidas. Python 3.9+."""
+"""Link the COFF object only to the two known builds. Requires Python 3.9+."""
 from pathlib import Path
+if __package__:
+    from .pb3_i18n import tr
+else:
+    from pb3_i18n import tr
 from hashlib import sha256
 from struct import unpack_from, pack_into, pack
 import sys
@@ -14,8 +18,8 @@ VERSOES = {
 LIB = '17e571656d1f77fe43420866f4258c3ba33bc453cdf74734c7e92627ca841774'
 NOME = 'Payback 3 - Menu.exe'
 
-# Cada posição é um RVA na seção de código da versão original. As funções
-# recompiladas do clima foram deslocadas em bloco na versão 1.2.1.
+# Each position is a code RVA in the original build. The recompiled
+# weather routines moved together in version 1.2.1.
 CHAMADAS = {
     'eventos_ceu': (0x65962c, [0xa0aeba,0xb808bd,0xb880b0,0xb8ac68,0xb91a24]),
     'eventos_previsao': (0x658020, [0xa1647d,0xa16855,0xa16996,0xa04efa]),
@@ -75,42 +79,42 @@ def secoes(b, p):
 
 def montar(exe, obj):
     versao = VERSOES.get(sha256(exe).hexdigest())
-    exigir(versao, 'Executável desconhecido. Use o original sem modificações.')
+    exigir(versao, tr('Unknown executable. Use an unmodified original.', 'Executável desconhecido. Use o original sem modificações.'))
     titulo = versao
     b = bytearray(exe)
     pe = u32(b, 60)+4
     op = pe+20
     secs, simbolos, cab = secoes(b, pe)
     ext = {s: secs[idx]['rva']+v for s, idx, v in simbolos.values() if idx > 0}
-    # O teste do tornado inativo usa o mesmo registrador nas duas edições.
+    # Both builds use the same register to test for an inactive tornado.
     desloc = 0x39840 if titulo == '1.2.1 Beta' else 0
     ext['tornado_normal'] = 0x1083ca8 + desloc
     ext['tornado_armar'] = 0x1083d4b + desloc
-    # Conferir as assinaturas sem incorporar trechos do executável.
+    # Check signatures without embedding executable fragments.
     for chave, tamanho, esperado in [
         ('tornado_normal', 16, 'b8ad26df3a71eaeeb01cd3a9620d26b29468148704e93158ebe5aecbbb7b85c4'),
         ('tornado_armar', 18, 'a5836d2cacf2558aba0d33b504eb9d3cf6ec7e94a3444dd3e86eb08f17f3f10d'),
     ]:
         p = ext[chave] + secs[1]['pos'] - secs[1]['rva']
-        exigir(sha256(exe[p:p+tamanho]).hexdigest()==esperado, 'Rotina do tornado inesperada')
-    # Também existe uma constante chamada imports na seção de dados.
+        exigir(sha256(exe[p:p+tamanho]).hexdigest()==esperado, tr('Unexpected tornado routine', 'Rotina do tornado inesperada'))
+    # There is also a constant named imports in the data section.
     if titulo == '1.2.1 Beta':
         ext['imports'] = next(secs[i]['rva']+v for s,i,v in simbolos.values()
                               if s=='imports' and i>0 and secs[i]['nome']==b'.text')
-        exigir(ext['imports']==0x1cc90, 'Rotina de compatibilidade inesperada')
-    exigir(cab+120<=u32(b,op+60) and not any(b[cab:cab+120]), 'Cabeçalho sem espaço')
-    exigir(unpack_from('<II', b, op+32) == (4096,512), 'Alinhamento inesperado')
-    exigir(obj[:2] == b'\x64\x86', 'Objeto incompatível')
+        exigir(ext['imports']==0x1cc90, tr('Unexpected compatibility routine', 'Rotina de compatibilidade inesperada'))
+    exigir(cab+120<=u32(b,op+60) and not any(b[cab:cab+120]), tr('No space left in the header', 'Cabeçalho sem espaço'))
+    exigir(unpack_from('<II', b, op+32) == (4096,512), tr('Unexpected alignment', 'Alinhamento inesperado'))
+    exigir(obj[:2] == b'\x64\x86', tr('Incompatible object', 'Objeto incompatível'))
     partes, nomes, _ = secoes(obj, 0)
     base = u32(b, op+56)
-    # Código RX, dados estáticos R e variáveis RW. Não criar páginas RWX.
+    # Use RX for code, R for constants and RW for variables. Avoid RWX pages.
     grupos = [(b'.mod', [b'.text'], 0x60000020),
               (b'.mconst', [b'.rdata', b'.xdata', b'.pdata'], 0x40000040),
               (b'.mvar', [b'.data', b'.bss'], 0xc0000040)]
     diretorio = op+112+8*3
     pd = next(s for s in secs[1:] if s['nome'] == b'.pdata')
     velho = b[pd['pos']:pd['pos']+pd['tam']]
-    exigir(unpack_from('<II', b, diretorio) == (pd['rva'], len(velho)), 'Tabela de exceções')
+    exigir(unpack_from('<II', b, diretorio) == (pd['rva'], len(velho)), tr('Unexpected exception table', 'Tabela de exceções'))
     for i, (nome, tipos, flags) in enumerate(grupos):
         pos = alinhar(len(b),512)
         b.extend(bytes(pos-len(b)))
@@ -134,11 +138,11 @@ def montar(exe, obj):
         base += alinhar(tamanho,4096)
     pack_into('<H', b, pe+2, len(secs)-1+len(grupos))
     pack_into('<I', b, op+56, base)
-    pack_into('<I', b, op+64, 0)  # CheckSum opcional de aplicação comum
+    pack_into('<I', b, op+64, 0)  # Optional application checksum
     def resolver(indice):
         nome, sec, valor = nomes[indice]
         if sec == 0: return ext[nome]
-        exigir(sec > 0 and 'novo' in partes[sec], 'Referência COFF inesperada')
+        exigir(sec > 0 and 'novo' in partes[sec], tr('Unexpected COFF reference', 'Referência COFF inesperada'))
         return partes[sec]['rva']+valor
     for s in partes[1:]:
         if 'novo' not in s: continue
@@ -147,7 +151,7 @@ def montar(exe, obj):
             onde = s['novo']+off
             valor = resolver(indice)+u32(b,onde)
             if 4 <= tipo <= 9: valor -= s['rva']+off+tipo
-            else: exigir(tipo == 3, 'Relocação não suportada')
+            else: exigir(tipo == 3, tr('Unsupported relocation', 'Relocação não suportada'))
             pack_into('<I', b, onde, valor & 0xffffffff)
     locais = {n: resolver(i) for i,(n,sec,v) in nomes.items() if sec>0 and 'novo' in partes[sec]}
 
@@ -155,39 +159,39 @@ def montar(exe, obj):
         pos = secs[1]['pos'] + rva-secs[1]['rva']
         tamanho = len(prefixo)+4
         exigir(b[pos:pos+tamanho]==prefixo+pack('<i',ext[antes]-rva-tamanho),
-               f'Ponto de integração inesperado em {rva:#x}')
+               tr(f'Unexpected integration point at {rva:#x}', f'Ponto de integração inesperado em {rva:#x}'))
         pack_into('<i',b,pos+len(prefixo),locais[depois]-rva-tamanho)
         return pos
 
     beta = titulo == '1.2.1 Beta'
     trocar(0x1080d72+desloc,b'\x0f\x84','tornado_normal','selecionar_tornado')
-    # A proximidade de veículos em chamas também alcança 2e9b6c por
-    # saltos de cauda, sem gravar um novo endereço de retorno em x30.
+    # Proximity to burning vehicles also reaches 2e9b6c through tail jumps
+    # that do not write a new return address to x30.
     for rva in ((0x2cc91b,0x2ccbd4) if beta else (0xbcdc9b,0xbcdf54)):
         pos = trocar(rva,b'\xe9','__wrap_arm_call','colisao')
-        exigir(b'\xba'+pack('<I',0x6e9b6c) in exe[pos-24:pos], 'Dano de área inesperado')
+        exigir(b'\xba'+pack('<I',0x6e9b6c) in exe[pos-24:pos], tr('Unexpected area damage routine', 'Dano de área inesperado'))
     trocar(0x3dfc5 if beta else 0x37711,b'\x48\x8d\x05','wnd','eventos_janela')
     if beta:
         trocar(0x3d952,bytes.fromhex('4c8d05'),'imports','memstream_import')
     trocar(0x25d936 if beta else 0x2533f6,b'\xe8','pc_directions','mod_comandos')
-    # Leitura RIP-relativa dentro de pc_directions. O teclado e as demais
-    # funções do jogo continuam usando os símbolos de entrada originais.
+    # RIP-relative reads inside pc_directions. The keyboard and the rest
+    # of the game continue to use the original input symbols.
     andar = (0x30a1f,0x31a88,0x31b60) if beta else (0x2b259,0x2bba0,0x2be00)
     correr = (0x30a2e,0x30a7a,0x30a92,0x31a9b,0x31b6e) if beta else (0x2b268,0x2b2b8,0x2b2d0,0x2bbc2,0x2be0e)
     for enderecos,antes,depois in ((andar,'walk_held','mod_andar'),(correr,'sprint_held','mod_correr')):
         for rva in enderecos:
             pos = secs[1]['pos'] + rva-secs[1]['rva']
             n = 3 if b[pos]==0x44 else 2
-            exigir(b[pos+n-2]==0x8b and (b[pos+n-1]&0xc7)==5,'Leitura de movimento inesperada')
+            exigir(b[pos+n-2]==0x8b and (b[pos+n-1]&0xc7)==5,tr('Unexpected movement input', 'Leitura de movimento inesperada'))
             trocar(rva,b[pos:pos+n],antes,depois)
     for nome,(destino,pontos) in CHAMADAS.items():
         for ponto in pontos:
             pos = trocar(ponto+(0x69ec0 if beta else 0),b'\xe8','__wrap_arm_call',nome)
             exigir(b'\xba'+pack('<I',destino) in b[pos-128:pos],
-                   f'Destino Android inesperado em {ponto:#x}')
+                   tr(f'Unexpected Android target at {ponto:#x}', f'Destino Android inesperado em {ponto:#x}'))
 
-    # Os endereços de retorno ARM (x30) são os mesmos nas duas versões.
-    # Confirmar o destino e a origem de cada chamada antes de religá-la.
+    # ARM return addresses in x30 match in both versions.
+    # Check the source and destination of each call before redirecting it.
     for nome,destino,retornos in INTEGRACOES+[(n,*v) for n,v in MOEDAS.items()]:
         encontrados = []
         inicio = secs[1]['pos']
@@ -201,20 +205,20 @@ def montar(exe, obj):
                 if exe[j]!=232 or rva+5+unpack_from('<i',exe,j+1)[0]!=ext['__wrap_arm_call']:
                     continue
                 trecho = exe[i-48:j]
-                # Duas chamadas consecutivas podem caber na mesma janela.
-                # A última gravação de x30 identifica a chamada correspondente.
+                # Two consecutive calls may fit inside the same window.
+                # The last write to x30 identifies the matching call.
                 pos = max(trecho.rfind(prefixo) for prefixo in PREFIXOS_X30)
                 if pos>=0 and pos+11<=len(trecho) and (ret:=u32(trecho,pos+7)) in retornos:
                     trocar(rva,b'\xe8','__wrap_arm_call',nome)
                     encontrados.append(ret)
                 break
         extras = [0x692f94] if nome=='moedas_despesa' else []
-        exigir(sorted(encontrados)==sorted(retornos+extras), f'Chamadas inesperadas em {nome} {destino:#x} {list(map(hex,encontrados))}')
+        exigir(sorted(encontrados)==sorted(retornos+extras), tr(f'Unexpected calls in {nome} {destino:#x} {list(map(hex,encontrados))}', f'Chamadas inesperadas em {nome} {destino:#x} {list(map(hex,encontrados))}'))
     return titulo, b
 
 def construir(pasta, objetos=AQUI):
     exigir(sha256((pasta/'libpayback3.so').read_bytes()).hexdigest()==LIB,
-           'Biblioteca Android desconhecida.')
+           tr('Unrecognized Android library.', 'Biblioteca Android desconhecida.'))
     exe = (pasta/'Payback 3.exe').read_bytes()
     nome_obj = 'menu-beta.obj' if VERSOES.get(sha256(exe).hexdigest())=='1.2.1 Beta' else 'menu.obj'
     return montar(exe, (objetos/nome_obj).read_bytes())
@@ -222,9 +226,9 @@ def construir(pasta, objetos=AQUI):
 def instalar(pasta):
     titulo, b = construir(pasta)
     saida = pasta/NOME
-    exigir(not saida.is_symlink(), 'O destino é um link.')
+    exigir(not saida.is_symlink(), tr('The destination is a symlink.', 'O destino é um link.'))
     if saida.exists():
-        exigir(saida.read_bytes()==b, 'Já existe outra cópia do mod. Mova-a antes de recriar.')
+        exigir(saida.read_bytes()==b, tr('A different mod already exists. Move it before rebuilding.', 'Já existe outra cópia do mod. Mova-a antes de recriar.'))
     else:
         with saida.open('xb') as f: f.write(b)
     print(titulo, saida, sha256(b).hexdigest())
@@ -232,7 +236,7 @@ def instalar(pasta):
 if __name__ == '__main__':
     try:
         if len(sys.argv)!=2:
-            sys.exit('Uso: python3 Menu/montar.py PASTA_DO_JOGO')
+            sys.exit(tr('Usage: python3 Menu/montar.py GAME_DIR', 'Uso: python3 Menu/montar.py PASTA_DO_JOGO'))
         instalar(Path(sys.argv[1]).resolve())
     except (OSError, ValueError, KeyError) as e:
-        sys.exit(f'Não foi possível gerar o mod. {e}')
+        sys.exit(tr(f'Could not build the mod. {e}', f'Não foi possível gerar o mod. {e}'))

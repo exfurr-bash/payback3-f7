@@ -1,4 +1,4 @@
-// Somente a simulação acessa os slots. O menu lê uma máscara, nunca o ator.
+// Only the simulation accesses slots. The menu reads a mask instead of the actor.
 extern Q fn_2726e4(Q *);
 static short reservas[11];
 static U salvo, morto, instante_morte, dono;
@@ -30,8 +30,8 @@ static void recuperar(Q ator,U agora){
     if(n){CONTAR(restauracoes);notificar(207);}
 }
 static int equipar(Q ator,U i){
-    // O caminho de skins especiais em 2726e4 requer o contexto completo
-    // da animação. Nesse caso, apenas entregar a reserva e deixar o jogo trocar.
+    // The special skin path in 2726e4 needs the full animation context.
+    // In that case, refill ammo and let the game handle switching.
     if(VAL(unsigned char,VAL(Q,ator+0x18)+0x4bc) && VAL(unsigned char,ator+0xa84))return 0;
     Q r[36];
     r[0]=ator;r[1]=armas_id[i];
@@ -57,10 +57,10 @@ static void inventario(Q ator,U agora,U flags,U id){
         int ok=(mask&(1u<<i)) && equipar(ator,i);
         notificar(ok?209:(mask&(1u<<i))?206:200);
         if(ok||n)CONTAR(acoes);
-        registrar(ok?"Arma selecionada":"Troca indisponivel",id);
+        registrar(ok?TR("Weapon selected","Arma selecionada"):TR("Weapon switch unavailable","Troca indisponivel"),id);
     }else if(id==80||id==53){
         if(n)CONTAR(acoes);
-        notificar(n?202:205);registrar(n?"Aplicado":"Sem valor a repor",id);
+        notificar(n?202:205);registrar(n?TR("Applied","Aplicado"):TR("Nothing to refill","Sem valor a repor"),id);
     }
     PUBLICAR(arma_atual,VAL(U,ator+0x604));
     PUBLICAR(arsenal_atual,mask);

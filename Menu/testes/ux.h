@@ -24,12 +24,18 @@ static void testar_ux(Q a,Q modelo,short *max,U *ids){
  clicar(150);clicar(92);assert(dano("batida",0x7cd034,a)==90);
  tecla_ctrl(0x70);assert(!dano("batida",0x7cd034,a));
  clicar(14);clicar(25);reiniciar();PASSO();clicar(70);
+ assert(rain_language==1 && checked_language==146 && strstr(ultimo,"weather=Rain"));
+ clicar(147);reiniciar();PASSO();clicar(70);
+ assert(rain_language==2 && checked_language==147);
  assert(strstr(ultimo,"clima=Chuva") && strstr(ultimo,"god=1") && strstr(ultimo,"blindado=1"));
+ clicar(146);reiniciar();PASSO();clicar(70);
+ assert(rain_language==1 && checked_language==146 && strstr(ultimo,"weather=Rain") && strstr(ultimo,"armored=1"));
+ puts("OK: English default, Portuguese selection, persistence, diagnostics and return to English.");
  tecla_ctrl(0x70);assert(dano("batida",0x7cd034,a)==90);
  clicar(150);clicar(159);clicar(143);
- simular_erro=1;clicar(42);assert(strstr(ultimo,"gravacao_falhou=1"));
- simular_erro=0;clicar(42);assert(strstr(ultimo,"gravacao_falhou=0"));
- puts("OK: persistência, atalhos, socorro, falha de escrita, proteção e restauração.");
+ simular_erro=1;clicar(42);assert(strstr(ultimo,"save_failed=1"));
+ simular_erro=0;clicar(42);assert(strstr(ultimo,"save_failed=0"));
+ puts("OK: Preferences, shortcuts, quick help, write failure, protection and reset.");
  for(int i=0;i<11;i++)AM(i)=0;
  for(U i=0;i<11;i++){
     clicar(120+i);PASSO();
@@ -44,7 +50,7 @@ static void testar_ux(Q a,Q modelo,short *max,U *ids){
  HP=125;AM(1)=20;tick+=2500;PASSO();assert(AM(0)==41 && AM(1)==20);
  HP=0;PASSO();HP=125;AM(0)=0;tick+=46000;PASSO();assert(!AM(0));
  clicar(141);
- puts("OK: 11 seleções individuais pelo motor, munição, retorno após morte e expiração.");
+ puts("OK: Eleven weapon selections, ammo, restoration after death and timeout.");
  V(int,0x9d0134)=2;V(Q,0x339f1a8)=a;V(Q,0x339f1a8+8)=npc;V(Q,0x339f1a8+16)=carro;
  V(short,0x33a31b0+0xc0)=0;V(Q,npc+0x18)=modelo;
  V(uint8_t,npc+0x7e4)=1;V(short,npc+0x600)=100;
@@ -57,7 +63,7 @@ static void testar_ux(Q a,Q modelo,short *max,U *ids){
  V(short,npc+0x600)=3;tick+=200;PASSO();assert(V(short,npc+0x600)==100);
  V(Q,0x339f1a8+8)=0;assert(dano("batida",0x7cd034,npc)==90);
  clicar(103);assert(dano("batida",0x7cd034,carro)==90);PASSO();
- puts("OK: alcance da escolta, pessoa, veículo, troca de índice e encerramento.");
+ puts("OK: Escort range, people, vehicles, index changes and cancellation.");
  clicar(94);clicar(92);
  V(Q,buscar("drive_actor"))=carro;V(Q,buscar("stride_actor"))=0;V(Q,a+0x648)=carro;
  movimento(0,carro,0);assert(V(short,carro+0x600)==400 && !dano("batida",0x7cd034,carro));
@@ -89,11 +95,11 @@ static void testar_ux(Q a,Q modelo,short *max,U *ids){
  tick+=20;movimento(0,carro,0);assert(v[3]<-.05f && v[5]==0);
  V(float,carro+0x8c)=1;V(float,carro+0x90)=0;
  tick+=20;movimento(0,carro,0);assert(v[3]==0 && v[5]==0);
- clicar(70);assert(strstr(ultimo,"desvirados=1"));
+ clicar(70);assert(strstr(ultimo,"flips=1"));
  V(float,carro+0x8c)=-1;v[0]=.4f;clicar(104);movimento(0,carro,0);assert(v[5]==0);
- puts("OK: desvirar em baixa velocidade, inclinação simulada, fim da rotação e posição preservada.");
+ puts("OK: Flipping at low speed, simulated tilt, rotation cutoff and unchanged position.");
  clicar(142);V(U,0x3038bdc)=2;movimento(0,carro,0);clicar(41);assert(itens==2);
  assert(janela(1,0x100,0x78,0)==77);V(U,0x3038bdc)=0;movimento(0,carro,0);
  assert(v[0]==.4f);clicar(43);
- puts("OK: reparo ao entrar, três multiplicadores, freio, expiração, rede e eixo vertical.");
+ puts("OK: Entry repair, three acceleration levels, braking, timeout, online play and vertical movement.");
 }

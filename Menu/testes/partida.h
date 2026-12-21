@@ -7,7 +7,7 @@ static Q dano(char *nome,U destino,Q alvo){
  return ((Premio)buscar(nome))(contexto,destino);
 }
 static void atirar(Q alvo,U autor){
- // Exercita o cálculo e a subtração do primeiro tipo de projétil no motor.
+ // Exercise the engine's damage calculation and subtraction for the first projectile type.
  Q tiro=0x1a50000;
  V(Q,0x9bf958)=0x710000;V(Q,0x710000)=0x1a60000;
  V(Q,tiro+0x18)=0x1a60000;V(uint8_t,tiro+0x837)=autor;
@@ -29,8 +29,8 @@ static void segundo_tiro(Q alvo,U autor,U esperado){
  assert(V(U,contexto[29]-0x100)==esperado);
 }
 static void outro_impacto(Q alvo,U autor){
- // Entrada secundária do próprio motor. Encerrar após o cálculo do dano,
- // antes da contagem de pontos e do processamento de morte.
+ // Secondary engine path. Stop after damage calculation and
+ // before score updates and death processing.
  limpar_contexto();
  Q tiro=0x1a50000;
  V(Q,0x9bf950)=0x710010;V(uint8_t,tiro+0x837)=autor;
@@ -69,7 +69,7 @@ static void testar_partida(Q a,Q modelo,short *max){
    assert((int)contexto[0]==-220-110*(int)i);
    eixo=0;PASSO();assert(V(int,0x338ff90)==0);
  }
- puts("OK: todas as armas, dois temporizadores e leitura nativa de velocidade.");
+ puts("OK: All weapons, two cooldown timers and native speed input.");
  V(short,npc+0x600)=300;
  atirar(a,1);assert(HP==760);
  clicar(83);PASSO();assert(HP==800);
@@ -88,18 +88,18 @@ static void testar_partida(Q a,Q modelo,short *max){
  atirar(a,1);assert(HP==760);segundo_tiro(a,1,6);
  assert(dano("batida",0x7cd034,a)==90);
  V(U,0x3038bdc)=0;PASSO();
- puts("OK: dano nativo, dois caminhos de tiro, colisões, proteção local e bloqueio em rede.");
+ puts("OK: Native damage, both firing paths, collisions, local protection and online lockout.");
  V(Q,buscar("drive_actor"))=carro;V(Q,buscar("stride_actor"))=0;V(Q,a+0x648)=carro;
  movimento(0,carro,0);atirar(carro,1);assert(V(short,carro+0x600)==360);
  clicar(84);movimento(0,carro,0);atirar(carro,1);assert(V(short,carro+0x600)==400);
  assert(!dano("batida",0x7cd034,carro));assert(dano("batida",0x7cd034,a)==90);
- // Como em 1da844 do Android, a velocidade de cada eixo está dividida por 60.
+ // As in Android routine 1da844, each velocity component is divided by 60.
  float *vel=(float*)(carro+0x210);vel[0]=3.f/60;vel[1]=-2;vel[2]=4.f/60;
  clicar(85);tick+=16;movimento(0,carro,0);assert(vel[0]==3.f/60);
  V(U,buscar("sprint_held"))=1;
  tick+=16;movimento(0,carro,0);
  assert(fabsf(hypotf(vel[0],vel[2])*60.f-5.72f)<0.001f);
- clicar(70);assert(strstr(ultimo,"turbo_shift=1 impulsos=1"));
+ clicar(70);assert(strstr(ultimo,"turbo_shift=1 boosts=1"));
  float primeiro=vel[0];
  movimento(0,carro,0);assert(vel[0]==primeiro);
  tick+=200;movimento(0,carro,0);assert(vel[0]==primeiro);
@@ -116,7 +116,7 @@ static void testar_partida(Q a,Q modelo,short *max){
  clicar(85);V(U,0x3038bdc)=2;
  tick+=16;movimento(0,carro,0);assert(vel[0]==primeiro);
  V(U,0x3038bdc)=0;V(U,buscar("sprint_held"))=0;movimento(0,carro,0);
- puts("OK: turbo na escala nativa, Shift, intervalo, limite, repouso, sentido, eixo vertical e rede.");
+ puts("OK: Native turbo scaling, Shift, timing, speed limit, rest, direction, vertical axis and online play.");
  V(Q,0x9bf708)=0x339efe0;V(Q,0x9bf728)=0x730000;V(Q,0x9bf478)=0x741000;
  V(Q,0x9bf920)=0x741010;V(Q,0x9bf070)=0x741020;V(Q,0x9bf1e0)=0x741030;
  V(Q,0x9bf9d0)=0x741040;V(Q,0x741040)=0x742000;V(Q,0x9bfdd8)=0x9d00f4;
@@ -138,19 +138,19 @@ static void testar_partida(Q a,Q modelo,short *max){
  assert(isfinite(tor[0]) && isfinite(tor[1]) && tor[4]==9);
  assert(fabsf(hypotf(tor[2],tor[3])-1)<0.001);
  assert(V(int,0x9d4374)==-1 && V(int,0x9d4370)==-1);
- printf("OK: tornado nativo, sem terreno, cancelamento, rede, ativação, rádio e direção (%.2f, %.2f).\n",tor[2],tor[3]);
+ printf("OK: Native tornado, invalid terrain, cancellation, online play, activation, radio and direction (%.2f, %.2f).\n",tor[2],tor[3]);
  V(uint8_t,0x48a4000)=0;clima_extremo();
  V(short,0x33a31b0+0xc2)=-1;V(Q,a+0x648)=0;
  V(Q,buscar("drive_actor"))=0;V(Q,buscar("stride_actor"))=a;PASSO();
  clicar(18);clima_extremo();assert(V(uint8_t,0x48a4000)==1 && radio==2);
- puts("OK: busca nativa do jogador no carro e a pé, expiração do pedido.");
- clicar(70);assert(strstr(ultimo,"tornado=1") && strstr(ultimo,"blindado=1"));
- clicar(43);assert(strstr(ultimo,"blindado=0") && strstr(ultimo,"god=0") && strstr(ultimo,"hitkill=0"));
+ puts("OK: Native player lookup on foot and in a vehicle, request timeout.");
+ clicar(70);assert(strstr(ultimo,"tornado=1") && strstr(ultimo,"armored=1"));
+ clicar(43);assert(strstr(ultimo,"armored=0") && strstr(ultimo,"god=0") && strstr(ultimo,"hitkill=0"));
  assert(dano("batida",0x7cd034,carro)==90);
 }
 
-// Laço real de dano da explosão em 2a3680. Atores no epicentro,
-// sem obstáculos. Som e consulta de visibilidade são simulados.
+// Real explosion damage loop at 2a3680. Targets are at the center
+// with no obstacles. Simulate sound and the visibility query.
 static void explodir(Q alvo,Q outro,int potencia){
  limpar_contexto();
  Q sp=contexto[31];
@@ -193,12 +193,12 @@ static void testar_explosoes(Q a){
  HP=NPC=800;PASSO();linha_livre=0;explodir(a,npc,200000);
  assert(HP==800 && NPC==800);
  linha_livre=1;explodir(a,npc,200000);
- fprintf(stderr,"Explosao sem protecao: jogador=%d NPC=%d\n",HP,NPC);
+ fprintf(stderr,"Explosion without protection, player=%d NPC=%d\n",HP,NPC);
  assert(HP<=0 && NPC<=0 && V(short,a+0x5ec)>0);
  HP=NPC=800;PASSO();clicar(83);explodir(a,npc,200000);
- fprintf(stderr,"Explosao com protecao: jogador=%d NPC=%d\n",HP,NPC);
+ fprintf(stderr,"Explosion with protection, player=%d NPC=%d\n",HP,NPC);
  assert(HP==800 && NPC<=0 && !V(short,a+0x5ec) && !V(short,a+0x830));
- clicar(70);assert(strstr(ultimo,"explosoes_bloqueadas=1 "));
+ clicar(70);assert(strstr(ultimo,"explosions_blocked=1 "));
  NPC=800;explodir(npc,a,1000);assert(HP==800 && NPC==724);
  testar_proximidade(a,carro,0);testar_proximidade(npc,carro,1);
  V(U,0x3038bdc)=2;HP=NPC=800;explodir(a,npc,200000);assert(HP<=0 && NPC<=0);
@@ -209,7 +209,7 @@ static void testar_explosoes(Q a){
  V(Q,buscar("drive_actor"))=carro;V(Q,buscar("stride_actor"))=0;movimento(0,carro,0);
  clicar(84);explodir(carro,npc,200000);assert(AUTO==400 && NPC<=0);
  clicar(84);NPC=800;explodir(carro,npc,200000);assert(AUTO<=0 && NPC<=0);
- puts("OK: explosão nativa, NPC no mesmo ponto, obstáculo, veículo, proximidade, proteção desligada e rede.");
+ puts("OK: Native explosion, nearby NPC, cover, vehicle, proximity, disabled protection and online play.");
  #undef NPC
  #undef AUTO
 }

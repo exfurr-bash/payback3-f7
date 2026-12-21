@@ -1,81 +1,83 @@
-# Payback 3 • Menu F7
+# F7 menu guide
 
-Abra **Jogar com mod.sh**, **Jogar com gráficos.sh** ou **Jogar Realista.sh** na pasta da edição desejada. Todas as opções abaixo valem para os três inicializadores. A beta mantém a correção de compatibilidade de `open_memstream`.
+**English** · [Português (Brasil)](menu.pt-BR.md) · [Installation](../README.md)
 
-## Primeiros passos
+Start **Play with F7.sh**, **Play with graphics.sh** or **Play Realistic.sh**. All launchers support the same menu. The beta includes the `open_memstream` compatibility fix.
 
-Abra **F7** durante uma partida local. Use o mouse ou as setas e Enter. Esc fecha o menu. A primeira linha mostra quem você controla, os pontos de vida ou resistência, a hora do céu e os FPS estimados. A linha seguinte mostra o estado da última ação ou uma dica de uso. As leituras são atualizadas ao abrir o menu.
+## First steps
 
-| Teclas iniciais | Ação |
-|---|---|
-| F7 | Abre o menu |
-| Ctrl + F8 | Socorro. Cura a pé ou repara o veículo. Também cura o motorista quando o jogo confirma o vínculo com o personagem conhecido. |
-| Ctrl + F9 | Freia o veículo no plano horizontal |
-| Shift + F7 | Alterna o clima |
-| Ctrl + F7 | Restaura o clima e o ciclo do céu |
+Press **F7** during local play. Use the mouse or the arrow keys and Enter. Press Esc to close the menu. The first line shows who you control, current and maximum health, time of day and estimated FPS. The second line shows the last action or a hint. Reopen the menu to refresh these readings.
 
-A opção **Atalhos e preferências → Manter F7 aberto após cada ação** permite fazer vários ajustes seguidos. Use Esc para sair. O comando **Desativar todos os mods** encerra os efeitos do menu e os pedidos pendentes. O jogo pode continuar executando um evento que já começou, como o tornado.
+The menu opens in English by default. Choose **Language / Idioma → Português (Brasil)** to switch to Portuguese, or **English** to switch back. The change applies the next time the menu opens. The launchers read your preference at startup.
 
-## Atalhos e preferências
+| Default shortcut | Action |
+| --- | --- |
+| F7 | Open the menu |
+| Ctrl + F8 | Heal on foot or repair your vehicle. Also heal the driver when the game confirms their identity. |
+| Ctrl + F9 | Stop horizontal vehicle movement |
+| Shift + F7 | Cycle through weather presets |
+| Ctrl + F7 | Restore natural weather and time |
 
-Em **Atalhos e preferências**, escolha uma das oito combinações Ctrl + F1 a F5, F8, F9 ou F12. Abra F7 de novo, se necessário. A próxima seleção atribui a ação à tecla sem executá-la. O cabeçalho mostra qual tecla está sendo configurada. Escolha **Remover este atalho** para liberá-la ou **Cancelar associação** para desistir. Uma tecla sem vínculo continua disponível para o jogo. As ações imediatas exigem controle local e o tipo de personagem adequado quando forem executadas.
+Enable **Shortcuts and preferences → Keep F7 open after each action** to make several changes in a row. Press Esc to leave. **Disable all mods** clears pending requests and stops menu effects. The engine may finish an event that has already started, such as a tornado.
 
-As opções permanentes, o clima e horário manuais e os atalhos ficam em **PB3-F7.ini**, na pasta da edição. A configuração é compartilhada entre os perfis gráficos dessa instalação. Eventos temporários, alvos de escolta, comandos pendentes e reservas memorizadas só valem na sessão. O diagnóstico de inicialização com `--debug` prevalece ao abrir o jogo.
+## Shortcuts and preferences
 
-Cada categoria tem um comando de restauração. Restaurar jogador ou veículo também desliga a proteção conjunta, pois ela atende às duas categorias. Para voltar ao padrão de fábrica, feche o jogo e renomeie **PB3-F7.ini**. As moedas virtuais começam ativas em uma configuração nova.
+Under **Shortcuts and preferences**, choose Ctrl with F1 through F5, F8, F9 or F12. Reopen F7 if needed. Your next selection assigns the action without running it. The header shows which key you are configuring. Choose **Remove this shortcut** to free the key or **Cancel assignment** to keep its current action. The game can still use unassigned keys. Immediate actions require control of an appropriate local player or vehicle when triggered.
 
-## Jogador e armas
+All graphics profiles in the same installation share **PB3-F7.ini**. It stores persistent options, language, manual weather and time, and shortcuts. Timed events, escort targets, queued actions and remembered ammo last only for the session. Launching with `--debug` enables diagnostics at startup.
 
-- **God mode a pé e no veículo** acompanha a troca de controle. É uma alternativa aos modos separados de vida, regeneração e blindagem. Escolher um dos modos separados cancela a proteção conjunta. Não há garantia contra mortes por roteiro ou limites do mapa.
-- **Proteção contra impactos** bloqueia caminhos de colisão identificados a pé, sem bloquear os tiros. Quedas ou atropelamentos que usem outro caminho ainda podem causar dano.
-- **Jogador** oferece cura imediata, vida cheia, regeneração, God mode a pé e velocidades normal, 1,5× ou 2×. O jogo ainda aplica animações e física.
-- **Equipar uma arma** mostra o código da arma em uso e as onze reservas por código e capacidade. Escolha uma para completar e equipar somente aquela. Os nomes oficiais não foram confirmados. Certos modelos com animação especial exigem trocar de arma manualmente. A missão pode restringir a seleção.
-- **Armas e munição** mantém as opções de dar todas as armas, repor reservas não vazias, manter munição, remover o intervalo de disparo e hitkill local. O hitkill atua nos projéteis reconhecidos.
-- **Munição contínua** repõe as reservas em uso e limpa os dois tempos negativos de espera conhecidos. Algumas animações e a exigência de apertar novamente o botão podem continuar.
-- **Recuperar armas ao renascer** guarda as reservas a pé na memória. Quando o mod observa a vida chegar a zero, repõe o que foi perdido no retorno do jogador local em até 45 segundos. Preserva quantidades maiores recebidas nesse intervalo. Se o jogo retirar o controle antes de comunicar a morte, a recuperação pode não ocorrer.
+Each category has a reset command. Resetting player or vehicle settings also disables joint protection. To restore all defaults, close the game and rename **PB3-F7.ini**. A new configuration starts with virtual coins enabled.
 
-## Veículo
+## Player and weapons
 
-- **Reparar ao entrar** restaura a resistência uma vez por troca de veículo. Reparar agora, recuperação gradual, resistência cheia e God mode do veículo continuam disponíveis. A aparência dos danos pode permanecer.
-- Escolha **Aceleração 1,5×, 2× ou 3×** e acelere com W ou seta para cima. O mod amplifica o ganho de velocidade medido entre passos da simulação, com limite por passo e de velocidade. Ele não multiplica a velocidade final. S ou seta para baixo suspendem o ganho extra.
-- **Supervelocidade** funciona segurando Shift com o veículo em movimento. A opção é alternativa aos multiplicadores. A velocidade vertical é preservada. Selecione **Aceleração original** para desativar os dois modos.
-- **Frear agora** zera o movimento horizontal uma vez. O movimento pode recomeçar se você continuar acelerando.
-- **Tentar desvirar o veículo** aplica um impulso e gira o veículo pela física durante até dois segundos, sem escrever nas coordenadas. Use quase parado e com espaço livre. É experimental. Se estiver preso, a rotação pode não completar.
+- **God mode on foot and in vehicles** follows you when you switch control. Choosing an individual health, regeneration or vehicle protection mode cancels joint protection. Scripted deaths and map boundaries may still kill the player.
+- **Impact protection** blocks recognized collisions on foot. Gunfire and some falls or vehicle impacts can still cause damage.
+- **Player** includes instant healing, full health, regeneration, god mode on foot and normal, 1.5× or 2× speed. Animation and physics still affect movement.
+- **Equip a weapon** shows the current weapon ID and eleven ammo reserves by ID and capacity. Select one to refill and equip it. Official weapon names are unconfirmed. Special animations may require a manual switch, and missions can restrict selection.
+- **Weapons and ammo** lets you give all weapons, refill nonempty reserves, keep ammo full, remove firing cooldowns and enable one-hit kills for recognized projectiles.
+- **Continuous ammo** replenishes active reserves and clears two known negative cooldown timers. Some animations and repeat button presses may still be required.
+- **Restore weapons on respawn** remembers your ammo on foot. If the mod observes your health reach zero and you return within 45 seconds, it replaces lost ammo while preserving any larger amounts you acquired. Recovery may fail if the game removes control before reporting your death.
 
-## Escolta manual
+## Vehicles
 
-Aproxime-se de quem deseja proteger e abra **Escolta**. Marque a pessoa mais próxima ou o veículo atual. A pé, a opção de veículo escolhe o mais próximo. Os limites de busca são 12 e 18 unidades do mundo, respectivamente. A seleção usa proximidade e pode incluir um adversário. Não há classificação automática de aliado ou objetivo.
+- **Repair on entry** restores vehicle health once per vehicle change. Instant repair, gradual repair, full health and vehicle god mode remain available. Visible damage may persist.
+- Choose **1.5×, 2× or 3× acceleration** and press W or Up. The mod multiplies the speed gained between simulation steps, with a cap per step and a top speed limit. It does not multiply top speed. S or Down suspends the extra acceleration.
+- **Super speed** activates while you hold Shift in a moving vehicle. It replaces the acceleration multiplier and preserves vertical velocity. Choose **Stock acceleration** to disable both options.
+- **Brake now** zeros horizontal velocity once. Holding the accelerator can get you moving again.
+- **Try to flip the vehicle upright** uses an impulse and up to two seconds of physical rotation. It leaves position coordinates alone. Try it in open space at very low speed. This is experimental and may fail if the vehicle is trapped.
 
-Você pode marcar até seis alvos. O mod bloqueia danos conhecidos e recupera a resistência observada enquanto a entrada na tabela do jogo continuar válida. Um objeto morto não é ressuscitado. **Encerrar todas as escoltas** limpa as marcações. Faça isso antes de uma missão que exija destruir um veículo protegido.
+## Escort
 
-## Clima, horário e eventos
+Approach a target and open **Escort**. Mark the nearest person or your current vehicle. On foot, the vehicle option picks the nearest vehicle. Search ranges are 12 world units for people and 18 for vehicles. The nearest target can be an opponent. The mod does not identify allies or mission objectives.
 
-Em **Clima**, escolha automático, céu limpo, nublado, garoa, chuva, tempestade, neblina ou poucas nuvens. **Iniciar tornado** faz uma tentativa de ativar o evento nativo. O motor escolhe o terreno e a trajetória. Se não houver terreno válido, experimente outra área.
+Protect up to six targets. The mod blocks known damage sources and restores observed health while each game object remains valid. It cannot revive a dead target. Use **End all escorts** to clear the list before a mission requires you to destroy a protected vehicle.
 
-**Horário do céu** oferece seis horários, fixação em blocos de 15 minutos e ajustes de 15 minutos ou 1 hora. É independente do cronômetro da missão. Em **Eventos temporários**, escolha entre seis sequências. O tempo continua correndo em pausa. Ao terminar, o evento restaura as opções manuais. Alterar o clima ou o horário encerra o evento temporário.
+## Weather, time and events
 
-## Moedas, progresso e reversão
+Choose **Weather** for automatic weather, clear skies, clouds, drizzle, rain, thunderstorms, fog or partly cloudy skies. **Start a tornado** requests the native event. The engine chooses terrain and trajectory. If there is no valid terrain, try another location.
 
-**Moedas infinitas** mostra 99.999 no painel e usa saldo virtual para despesas locais. Desmarque para voltar ao saldo normal. Todos os efeitos do menu ficam suspensos em sala online.
+**Time of day** provides six presets, a freeze option in 15-minute increments, and adjustments of 15 minutes or one hour. It leaves the mission timer alone. **Timed events** offers six sequences. Time continues while paused. An event restores your manual settings when it ends. Changing weather or time ends the current sequence.
 
-Os inicializadores Linux chamam **salvar.py** com Python 3 antes de abrir o Wine. O histórico privado em **Backups F7** contém os cinco últimos estados distintos de `game-data/Payback.ini` e dos arquivos `.sav` presentes na raiz de `game-data`. As cópias são feitas antes de cada partida, e abrir um EXE diretamente pula essa etapa. Uma falha de backup gera aviso no terminal. Para restaurar, feche o jogo, guarde o progresso atual à parte e extraia a cópia desejada na pasta da mesma edição.
+## Coins, saves and recovery
 
-Para jogar sem o menu, abra **Payback 3.exe**. O progresso é compartilhado entre os executáveis da mesma instalação. Itens adquiridos em uma partida podem continuar salvos mesmo após desativar o saldo virtual. Guarde suas cópias de progresso em local privado.
+**Infinite coins** displays 99,999 and uses a virtual balance for local spending. Uncheck it to use the regular balance. Gameplay effects are suspended in online rooms.
 
-## Diagnóstico
+The Linux launchers call **salvar.py** with Python 3 before Wine starts. The private **Backups F7** directory holds the last five distinct states of `game-data/Payback.ini` and the `.sav` files at the top level of `game-data`. Launching an executable directly skips this step. A backup failure prints a terminal warning. To restore a backup, close the game, copy your current progress somewhere safe and extract the chosen archive into the same installation directory.
 
-Abra um dos comandos abaixo na pasta da versão desejada.
+Launch **Payback 3.exe** to play without F7. All executables in the same installation share saves. Items obtained during a session can remain in the save after you turn off virtual coins. Keep your backups private.
+
+## Diagnostics
+
+Run one command in the game folder.
 
 ```bash
-./"Jogar com mod.sh" --debug
-./"Jogar com gráficos.sh" --qualidade --debug
-./"Jogar Realista.sh" --debug
+./"Play with F7.sh" --debug
+./"Play with graphics.sh" --quality --debug
+./"Play Realistic.sh" --debug
 ```
 
-Procure as linhas `[PB3]` em **PB3-Menu.log**, **PB3-Graficos.log** ou **PB3-Realista.log**. Em **Diagnóstico**, mostre o estado no terminal ou ative o relatório a cada três segundos. O menu apresenta contadores de intervenções do mod. Eles não comprovam o efeito final após a física ou o roteiro.
+Look for `[PB3]` in **PB3-Menu.log**, **PB3-Graficos.log** or **PB3-Realista.log**. Under **Diagnostics**, print the current state or enable a report every three seconds. The counters record interventions by the mod. Physics or scripts can change the final result.
 
-- `turbo_shift` conta os passos com Shift reconhecido. `impulsos` e `aceleracoes` contam mudanças aplicadas. Em `motor`, 0 indica inatividade, 1 aguarda a tecla, 2 aguarda ganho de velocidade, 3 indica impulso, 4 indica limite e 5 indica pausa longa.
-- `freios`, `desvirados`, `reparos`, `inventarios` e `escolta` registram o resultado das ações. `sem_alvo` indica tentativas sem candidato. `gravacao_falhou=1` indica falha ao salvar preferências.
-- `bloqueios`, `explosoes_bloqueadas`, `acertos`, `recargas` e `passos` registram as intervenções no combate e na movimentação.
-
-Consulte as [instruções de instalação e testes](../README.md).
+- `turbo_shift` counts steps that detected Shift. `boosts` and `accelerations` count changes applied. The `engine` values mean idle (0), waiting for a key (1), waiting for speed gain (2), boosting (3), at the limit (4) and long pause (5).
+- `brakes`, `flips`, `repairs`, `inventories` and `escort` report actions and targets. `no_target` counts unsuccessful searches. `save_failed=1` means the menu could not save preferences.
+- `blocks`, `explosions_blocked`, `hits`, `reloads` and `steps` record combat and movement changes.

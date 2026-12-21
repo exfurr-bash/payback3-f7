@@ -1,0 +1,72 @@
+# Payback 3 · Menu F7
+
+[English](README.md) · **Português (Brasil)**
+
+O F7 começa em inglês. Em uma partida local, acesse **F7 → Language / Idioma → Português (Brasil)**. A escolha fica em `PB3-F7.ini` e vale para todos os perfis. O inicializador lê essa preferência na próxima abertura.
+
+Use `instalar.py` para ver as mensagens em português. Para outras ferramentas de terminal, defina `PB3_LANG=pt-BR`. Os comandos e os nomes dos inicializadores em português continuam disponíveis.
+
+Mod independente para partidas locais no porte Windows x64 de Payback 3. Durante a partida, pressione **F7** para ajustar o clima e a hora, iniciar eventos, configurar o jogador e os veículos ou personalizar os atalhos. Os perfis gráficos são opcionais.
+
+Este repositório contém os fontes do mod, os geradores, os inicializadores para Wine, os testes e os guias. Você precisa da sua própria instalação do jogo. Os executáveis, a biblioteca Android, os recursos gráficos e de áudio, os saves e os backups ficam fora do Git.
+
+## Instalação no Linux x64
+
+1. Feche o jogo. Para atualizar, mova os executáveis e scripts gerados pelo F7 anterior para outra pasta. Preserve `PB3-F7.ini` e `Backups F7`. Faça uma cópia de segurança de `game-data`. Mantenha a instalação do jogo fora da pasta do repositório.
+2. Tenha Python 3.9 ou superior, Clang com destino Windows x64 e Bash. Para abrir o jogo no Linux, use Wine. Os perfis gráficos requerem também `spirv-dis`, `spirv-as` e `spirv-val` do SPIRV-Tools.
+3. Na raiz do repositório, defina `JOGO` com o caminho da pasta que contém `Payback 3.exe`, `libpayback3.so` e `assets`. Escolha uma das duas instalações abaixo.
+
+```bash
+JOGO="/caminho/para/Payback 3 - 1.2.1 Beta"
+
+# Menu F7 com o visual padrão
+python3 -B instalar.py "$JOGO"
+
+# Menu F7 e os três perfis gráficos
+python3 -B instalar.py "$JOGO" --graficos
+```
+
+O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita a beta 1.2.1 e a compilação anterior identificada em [Menu/montar.py](Menu/montar.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
+
+## Como jogar
+
+Execute um inicializador por vez. Acrescente `--debug` para registrar o diagnóstico no terminal e em arquivo.
+
+```bash
+"$JOGO/Jogar com mod.sh"
+"$JOGO/Jogar com gráficos.sh"
+"$JOGO/Jogar com gráficos.sh" --qualidade
+"$JOGO/Jogar Realista.sh" --debug
+```
+
+| Atalho padrão | Ação |
+| --- | --- |
+| F7 | Abrir o menu |
+| Shift + F7 | Alternar o clima |
+| Ctrl + F7 | Restaurar clima e hora |
+| Ctrl + F8 | Curar o jogador ou reparar o veículo |
+| Ctrl + F9 | Frear o veículo |
+
+**O saldo virtual começa ativo.** Desmarque **Moedas infinitas** no menu se preferir usar o saldo normal. As compras locais podem alterar seu progresso. Os efeitos de partida do menu são suspensos em salas online.
+
+Os inicializadores tentam manter os cinco últimos estados distintos de progresso em `Backups F7`. Abrir um executável diretamente pula essa etapa. As preferências do mod ficam em `PB3-F7.ini`.
+
+- [Menu, atalhos, limitações e recuperação do progresso](docs/menu.pt-BR.md)
+- [Perfis Equilibrado, Qualidade e Realista](docs/graphics.pt-BR.md)
+- [Correção de compatibilidade da beta sem o menu](docs/compatibility.pt-BR.md)
+
+## Testes e verificação
+
+Com GCC e Python, o primeiro comando testa o fluxo de arquivos temporários, as cópias de segurança e os quatro modos de inicialização com Wine simulado. O segundo acrescenta a compilação e os testes com a sua cópia do jogo. O terceiro recompila e compara os arquivos já instalados sem gravar na pasta do jogo. Omita `--graficos` para conferir apenas a instalação básica.
+
+```bash
+sh testar.sh
+sh testar.sh "$JOGO"
+python3 -B instalar.py "$JOGO" --graficos --verificar
+```
+
+Os ensaios de integração rodam em Linux x64 e usam rotinas da cópia local com janela, entrada e entidades simuladas. Animações, física e desempenho precisam de avaliação em partida. Versões diferentes do compilador ou do SPIRV-Tools podem produzir arquivos diferentes.
+
+## O que pode entrar no Git
+
+Mantenha apenas os fontes e a documentação do projeto. O instalador obtém os módulos gráficos da cópia local durante a execução. Os executáveis gerados também contêm partes do jogo e devem ficar fora do repositório. Ao relatar um problema, remova caminhos pessoais, identificadores e dados de partida dos trechos de diagnóstico.

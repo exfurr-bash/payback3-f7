@@ -1,4 +1,4 @@
-// Incluído por menu.c. Só a simulação manipula os objetos do jogo.
+// Included by menu.c. Only the simulation manipulates game objects.
 static U controle(Q a){
     if(!a || REDE>=2 || JOGADOR>=16 || !pc_enabled || pc_modal)return 0;
     U t=a==stride_actor?PE:a==drive_actor?CARRO:0;
@@ -10,9 +10,9 @@ static int protegido(Q a,U flags){
     U t=controle(a);
     return escoltado(a) || (t==PE && (flags&HABILITAR)) || (t==CARRO && (flags&VEICULO_SEGURO));
 }
-// A explosão (2a3680) testa a exposição de cada alvo em x22 antes
-// de aplicar o impulso, os efeitos de morte e a subtração direta de HP.
-// Use a saída de alvo coberto só nesta chamada, sem alterar o cenário.
+// Explosion routine 2a3680 tests the exposure of each target in x22
+// before applying impulse, death effects and direct HP loss.
+// Use the covered-target result for this call only. Leave the world intact.
 Q explosao(Q *ctx,Q destino){
     Q ator=ctx[22];
     Q resposta=__wrap_arm_call(ctx,destino);
@@ -27,8 +27,8 @@ Q explosao(Q *ctx,Q destino){
     }
     return resposta;
 }
-// Estas quatro rotinas recebem a vítima em x0. As duas que calculam
-// dano retornam zero, as outras duas retornam sem aplicar o impacto.
+// These four routines receive the victim in x0. The two damage calculations
+// return zero. The other two return without applying the impact.
 Q colisao(Q *ctx,Q destino){
     U flags=LER(ajustes);
     int impacto=(flags&IMPACTO) && (destino==0x6a2a6c || destino==0x7cd034 ||
@@ -40,8 +40,8 @@ Q colisao(Q *ctx,Q destino){
     }
     return __wrap_arm_call(ctx,destino);
 }
-// Dois caminhos de impacto em 2b3344, antes do arredondamento aleatório.
-// Mantemos o fluxo original de colisão, efeitos, atribuição e remoção do tiro.
+// Two hit paths in 2b3344 before randomized rounding.
+// Preserve the original collision, effects, attribution and projectile cleanup.
 Q disparo(Q *ctx,Q destino){
     Q ret=ctx[30],res=__wrap_arm_call(ctx,destino);
     U flags=LER(ajustes);
@@ -74,8 +74,8 @@ static void movimento_local(Q a,U t,U agora,U flags){
             if(VAL(short,a+0x678)<0){VAL(short,a+0x678)=0;CONTAR(recargas);}
             if(VAL(short,a+0x848)<0)VAL(short,a+0x848)=0;
         }
-        // pc_directions escreve o eixo de marcha antes de 247d1c lê-lo.
-        // Escalar a entrada já suavizada preserva a direção e o repouso.
+        // pc_directions writes the movement axis before 247d1c reads it.
+        // Scaling the smoothed input preserves direction and rest.
         if(flags&(VELOZ|DOBRO)){
             int eixo=VAL(int,0x338ff90);
             if(eixo && eixo>=-256 && eixo<=256){
@@ -90,7 +90,7 @@ static void movimento_local(Q a,U t,U agora,U flags){
     U nivel=(flags&MOTOR)>>19;
     if(!nivel && !(flags&TURBO)){PUBLICAR(estado_motor,0);return;}
     if(!dt)return;
-    // A leitura do motor em 1da844 e 1dd204 usa 60 passos por segundo.
+    // Engine reads at 1da844 and 1dd204 use 60 steps per second.
     float x=VAL(float,a+0x210),z=VAL(float,a+0x218);
     float vx=x*60.0f,vz=z*60.0f,v2=vx*vx+vz*vz;
     if(!(v2>=0.0f && v2<6400.0f)){
@@ -101,8 +101,8 @@ static void movimento_local(Q a,U t,U agora,U flags){
     if(dt>150){PUBLICAR(estado_motor,5);return;}
     float extra;
     if(nivel){
-        // Amplificar só o ganho que a física acabou de produzir. Não
-        // multiplicar a velocidade total a cada quadro nem acelerar ao frear.
+        // Amplify only the gain from the latest physics step. Never multiply
+        // total speed each frame or apply a boost while braking.
         if(!LER(frente_pressionada)||LER(re_pressionada)){
             PUBLICAR(estado_motor,1);return;
         }
@@ -126,9 +126,9 @@ static void movimento_local(Q a,U t,U agora,U flags){
     if(nivel)CONTAR(aceleracoes);else CONTAR(impulsos);
 }
 
-// Redirecionamento de um único teste em 3ffce0, só no ramo "inativo".
-// RBX é o contexto ARM nas duas compilações verificadas. A simulação
-// continua com o sorteio, validação do terreno e rádio originais.
+// Redirect a single check in 3ffce0 on the inactive branch.
+// RBX holds the ARM context in both verified builds. The engine
+// keeps its original random selection, terrain checks and radio.
 Q *volatile contexto_tornado;
 static Q *tentativa;
 __asm__(".text\n"
@@ -140,7 +140,7 @@ __asm__(".text\n"
 Q tornado_jogador(Q *ctx,Q destino){
     Q r=__wrap_arm_call(ctx,destino);
     if(ctx==tentativa && ctx[0] && REDE<2 && !TORNADO){
-        // 25dea8 resolve o índice +c2 (veículo) ou +c0 (pessoa).
+        // 25dea8 resolves index +c2 for vehicles or +c0 for people.
         Q atual=ctx[0],sentinela=VAL(Q,VAL(Q,0x9bf728)+0x4000);
         if(atual!=sentinela && (controle(atual) ||
            (controle(drive_actor)==CARRO && VAL(Q,atual+0x648)==drive_actor))){
@@ -173,7 +173,7 @@ Q tornado_atualizar(Q *ctx,Q destino){
     }
     U ativo=REDE<2 && TORNADO;
     U antes=TROCAR(tornado_ativo,ativo);
-    if(cmd && REDE<2) registrar(ativo?"Tornado ativo":"Tornado indisponivel ou sem terreno",18);
-    else if(antes && !ativo && REDE<2)registrar("Tornado encerrado",0);
+    if(cmd && REDE<2) registrar(ativo?TR("Tornado active","Tornado ativo"):TR("Tornado unavailable or no valid terrain","Tornado indisponivel ou sem terreno"),18);
+    else if(antes && !ativo && REDE<2)registrar(TR("Tornado ended","Tornado encerrado"),0);
     return r;
 }

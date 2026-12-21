@@ -1,14 +1,16 @@
 # Correção de compatibilidade da beta 1.2.1
 
+[English](compatibility.md) · **Português (Brasil)**
+
 A implementação de `open_memstream` já faz parte do F7. Use a ferramenta independente somente para testar a correção sem o menu. Feche o jogo e faça uma cópia de segurança de `game-data` antes de testar.
 
-Na raiz do repositório, defina a variável `JOGO` conforme o [guia de instalação](../README.md) e execute os comandos abaixo.
+Na raiz do repositório, defina a variável `JOGO` conforme o [guia de instalação](../README.pt-BR.md) e execute os comandos abaixo.
 
 ```bash
 clang -target x86_64-pc-windows-msvc -O2 -ffreestanding -fno-builtin \
     -fno-stack-protector -funwind-tables -Wall -Wextra -Werror \
     -c Menu/memstream.c -o Compat/memstream.obj
-python3 -B Compat/aplicar.py "$JOGO"
+PB3_LANG=pt-BR python3 -B Compat/aplicar.py "$JOGO"
 (cd "$JOGO" && wine "./Payback 3 - Compat.exe")
 ```
 

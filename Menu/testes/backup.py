@@ -29,4 +29,4 @@ with TemporaryDirectory() as tmp:
     except ValueError:pass
     else:raise AssertionError()
     assert sorted(b.glob('partida-*.zip'))==arqs and (b/'outra.zip').read_bytes()==b'intacto'
-    print('OK: cinco versões distintas, integridade, concorrência, erro de leitura e privacidade.')
+    print('OK: five distinct backups, integrity, concurrency, read failure and privacy.')

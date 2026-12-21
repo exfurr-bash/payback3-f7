@@ -1,5 +1,5 @@
-// Preferências por instalação, comuns a todos os executáveis com F7.
-// O motor de jogo nunca grava esses valores em Payback.ini.
+// Per-installation settings shared by all F7 executables.
+// The game engine never writes these values to Payback.ini.
 #define PROTECAO (1u<<14)
 #define IMPACTO (1u<<15)
 #define OFICINA_ENTRADA (1u<<16)
@@ -44,6 +44,7 @@ static void ler_preferencias(void){
         gravar_ini=(GravarIni)GetProcAddress(k,"WritePrivateProfileStringA");
     }
     if(!ler_ini||!gravar_ini){PUBLICAR(falha_ini,1);return;}
+    PUBLICAR(portuguese,ler_ini("F7","Language",0,PERFIL)==1);
     U a=ler_ini("F7","Opcoes",0,PERFIL)&MAX_AJUSTES;
     if(a&PROTECAO)a&=~(GOD|BLINDADO|PE|CARRO|REGEN|OFICINA);
     if((a&MOTOR)&&(a&TURBO))a&=~TURBO;

@@ -1,4 +1,4 @@
-"""Teste isolado em Linux x64. Recebe uma ou mais pastas de jogo."""
+"""Isolated Linux x64 test. Accepts one or more game directories."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from subprocess import run
@@ -66,5 +66,5 @@ def teste(pasta):
         run([str(t/'teste')],cwd=t,check=True)
 if __name__=='__main__':
     if not sys.argv[1:]:
-        sys.exit('Informe a pasta do jogo para o ensaio.')
+        sys.exit('Provide the game directory for integration tests.')
     for arg in sys.argv[1:]:teste(Path(arg).resolve())

@@ -1,0 +1,85 @@
+# Payback 3 • Menu F7
+
+[English](menu.md) · **Português (Brasil)**
+
+O F7 começa em inglês. Em uma partida local, acesse **F7 → Language / Idioma → Português (Brasil)**. A escolha fica em `PB3-F7.ini` e vale para todos os perfis. O inicializador lê essa preferência na próxima abertura.
+
+Abra **Jogar com mod.sh**, **Jogar com gráficos.sh** ou **Jogar Realista.sh** na pasta da edição desejada. Todas as opções abaixo valem para os três inicializadores. A beta mantém a correção de compatibilidade de `open_memstream`.
+
+## Primeiros passos
+
+Abra **F7** durante uma partida local. Use o mouse ou as setas e Enter. Esc fecha o menu. A primeira linha mostra quem você controla, os pontos de vida ou resistência, a hora do céu e os FPS estimados. A linha seguinte mostra o estado da última ação ou uma dica de uso. As leituras são atualizadas ao abrir o menu.
+
+| Teclas iniciais | Ação |
+|---|---|
+| F7 | Abre o menu |
+| Ctrl + F8 | Socorro. Cura a pé ou repara o veículo. Também cura o motorista quando o jogo confirma o vínculo com o personagem conhecido. |
+| Ctrl + F9 | Freia o veículo no plano horizontal |
+| Shift + F7 | Alterna o clima |
+| Ctrl + F7 | Restaura o clima e o ciclo do céu |
+
+A opção **Atalhos e preferências → Manter F7 aberto após cada ação** permite fazer vários ajustes seguidos. Use Esc para sair. O comando **Desativar todos os mods** encerra os efeitos do menu e os pedidos pendentes. O jogo pode continuar executando um evento que já começou, como o tornado.
+
+## Atalhos e preferências
+
+Em **Atalhos e preferências**, escolha uma das oito combinações Ctrl + F1 a F5, F8, F9 ou F12. Abra F7 de novo, se necessário. A próxima seleção atribui a ação à tecla sem executá-la. O cabeçalho mostra qual tecla está sendo configurada. Escolha **Remover este atalho** para liberá-la ou **Cancelar associação** para desistir. Uma tecla sem vínculo continua disponível para o jogo. As ações imediatas exigem controle local e o tipo de personagem adequado quando forem executadas.
+
+As opções permanentes, o clima e horário manuais e os atalhos ficam em **PB3-F7.ini**, na pasta da edição. A configuração é compartilhada entre os perfis gráficos dessa instalação. Eventos temporários, alvos de escolta, comandos pendentes e reservas memorizadas só valem na sessão. O diagnóstico de inicialização com `--debug` prevalece ao abrir o jogo.
+
+Cada categoria tem um comando de restauração. Restaurar jogador ou veículo também desliga a proteção conjunta, pois ela atende às duas categorias. Para voltar ao padrão de fábrica, feche o jogo e renomeie **PB3-F7.ini**. As moedas virtuais começam ativas em uma configuração nova.
+
+## Jogador e armas
+
+- **God mode a pé e no veículo** acompanha a troca de controle. É uma alternativa aos modos separados de vida, regeneração e blindagem. Escolher um dos modos separados cancela a proteção conjunta. Não há garantia contra mortes por roteiro ou limites do mapa.
+- **Proteção contra impactos** bloqueia caminhos de colisão identificados a pé, sem bloquear os tiros. Quedas ou atropelamentos que usem outro caminho ainda podem causar dano.
+- **Jogador** oferece cura imediata, vida cheia, regeneração, God mode a pé e velocidades normal, 1,5× ou 2×. O jogo ainda aplica animações e física.
+- **Equipar uma arma** mostra o código da arma em uso e as onze reservas por código e capacidade. Escolha uma para completar e equipar somente aquela. Os nomes oficiais não foram confirmados. Certos modelos com animação especial exigem trocar de arma manualmente. A missão pode restringir a seleção.
+- **Armas e munição** mantém as opções de dar todas as armas, repor reservas não vazias, manter munição, remover o intervalo de disparo e hitkill local. O hitkill atua nos projéteis reconhecidos.
+- **Munição contínua** repõe as reservas em uso e limpa os dois tempos negativos de espera conhecidos. Algumas animações e a exigência de apertar novamente o botão podem continuar.
+- **Recuperar armas ao renascer** guarda as reservas a pé na memória. Quando o mod observa a vida chegar a zero, repõe o que foi perdido no retorno do jogador local em até 45 segundos. Preserva quantidades maiores recebidas nesse intervalo. Se o jogo retirar o controle antes de comunicar a morte, a recuperação pode não ocorrer.
+
+## Veículo
+
+- **Reparar ao entrar** restaura a resistência uma vez por troca de veículo. Reparar agora, recuperação gradual, resistência cheia e God mode do veículo continuam disponíveis. A aparência dos danos pode permanecer.
+- Escolha **Aceleração 1,5×, 2× ou 3×** e acelere com W ou seta para cima. O mod amplifica o ganho de velocidade medido entre passos da simulação, com limite por passo e de velocidade. Ele não multiplica a velocidade final. S ou seta para baixo suspendem o ganho extra.
+- **Supervelocidade** funciona segurando Shift com o veículo em movimento. A opção é alternativa aos multiplicadores. A velocidade vertical é preservada. Selecione **Aceleração original** para desativar os dois modos.
+- **Frear agora** zera o movimento horizontal uma vez. O movimento pode recomeçar se você continuar acelerando.
+- **Tentar desvirar o veículo** aplica um impulso e gira o veículo pela física durante até dois segundos, sem escrever nas coordenadas. Use quase parado e com espaço livre. É experimental. Se estiver preso, a rotação pode não completar.
+
+## Escolta manual
+
+Aproxime-se de quem deseja proteger e abra **Escolta**. Marque a pessoa mais próxima ou o veículo atual. A pé, a opção de veículo escolhe o mais próximo. Os limites de busca são 12 e 18 unidades do mundo, respectivamente. A seleção usa proximidade e pode incluir um adversário. Não há classificação automática de aliado ou objetivo.
+
+Você pode marcar até seis alvos. O mod bloqueia danos conhecidos e recupera a resistência observada enquanto a entrada na tabela do jogo continuar válida. Um objeto morto não é ressuscitado. **Encerrar todas as escoltas** limpa as marcações. Faça isso antes de uma missão que exija destruir um veículo protegido.
+
+## Clima, horário e eventos
+
+Em **Clima**, escolha automático, céu limpo, nublado, garoa, chuva, tempestade, neblina ou poucas nuvens. **Iniciar tornado** faz uma tentativa de ativar o evento nativo. O motor escolhe o terreno e a trajetória. Se não houver terreno válido, experimente outra área.
+
+**Horário do céu** oferece seis horários, fixação em blocos de 15 minutos e ajustes de 15 minutos ou 1 hora. É independente do cronômetro da missão. Em **Eventos temporários**, escolha entre seis sequências. O tempo continua correndo em pausa. Ao terminar, o evento restaura as opções manuais. Alterar o clima ou o horário encerra o evento temporário.
+
+## Moedas, progresso e reversão
+
+**Moedas infinitas** mostra 99.999 no painel e usa saldo virtual para despesas locais. Desmarque para voltar ao saldo normal. Todos os efeitos do menu ficam suspensos em sala online.
+
+Os inicializadores Linux chamam **salvar.py** com Python 3 antes de abrir o Wine. O histórico privado em **Backups F7** contém os cinco últimos estados distintos de `game-data/Payback.ini` e dos arquivos `.sav` presentes na raiz de `game-data`. As cópias são feitas antes de cada partida, e abrir um EXE diretamente pula essa etapa. Uma falha de backup gera aviso no terminal. Para restaurar, feche o jogo, guarde o progresso atual à parte e extraia a cópia desejada na pasta da mesma edição.
+
+Para jogar sem o menu, abra **Payback 3.exe**. O progresso é compartilhado entre os executáveis da mesma instalação. Itens adquiridos em uma partida podem continuar salvos mesmo após desativar o saldo virtual. Guarde suas cópias de progresso em local privado.
+
+## Diagnóstico
+
+Abra um dos comandos abaixo na pasta da versão desejada.
+
+```bash
+./"Jogar com mod.sh" --debug
+./"Jogar com gráficos.sh" --qualidade --debug
+./"Jogar Realista.sh" --debug
+```
+
+Procure as linhas `[PB3]` em **PB3-Menu.log**, **PB3-Graficos.log** ou **PB3-Realista.log**. Em **Diagnóstico**, mostre o estado no terminal ou ative o relatório a cada três segundos. O menu apresenta contadores de intervenções do mod. Eles não comprovam o efeito final após a física ou o roteiro.
+
+- `turbo_shift` conta os passos com Shift reconhecido. `impulsos` e `aceleracoes` contam mudanças aplicadas. Em `motor`, 0 indica inatividade, 1 aguarda a tecla, 2 aguarda ganho de velocidade, 3 indica impulso, 4 indica limite e 5 indica pausa longa.
+- `freios`, `desvirados`, `reparos`, `inventarios` e `escolta` registram o resultado das ações. `sem_alvo` indica tentativas sem candidato. `gravacao_falhou=1` indica falha ao salvar preferências.
+- `bloqueios`, `explosoes_bloqueadas`, `acertos`, `recargas` e `passos` registram as intervenções no combate e na movimentação.
+
+Consulte as [instruções de instalação e testes](../README.pt-BR.md).
