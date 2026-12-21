@@ -97,7 +97,7 @@ static U limite(Q s){return ((U)s>>17)&32767;}
 
 static U portuguese;
 #define TR(en,pt) (LER(portuguese) ? (pt) : (en))
-#include "preferencias.c"
+#include "preferences.c"
 
 // Fixed UTF-16 arrays avoid absolute pointers in the embedded COFF data.
 typedef struct {U id; W en[52], pt[52];} Opcao;
@@ -352,10 +352,10 @@ static float velocidade_anterior;
 static U sessao_local,sequencia,vida_a_pe;
 static Q pessoa_a_pe;
 #define CONTAR(x) __atomic_fetch_add(&(x),1,__ATOMIC_RELAXED)
-#include "escolta.c"
-#include "partida.c"
-#include "inventario.c"
-#include "resgate.c"
+#include "escort.c"
+#include "gameplay.c"
+#include "inventory.c"
+#include "recovery.c"
 static void tratar(Q ator,U t,U agora,U flags){
     int hp=VIDA(ator);
     if(TROCAR(limpar_arsenal,0) || !(flags&CONSERVAR))zerar_reservas();

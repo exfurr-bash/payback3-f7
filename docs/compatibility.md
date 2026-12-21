@@ -10,7 +10,7 @@ From the repository root, set `GAME` as shown in the [installation guide](../REA
 clang -target x86_64-pc-windows-msvc -O2 -ffreestanding -fno-builtin \
     -fno-stack-protector -funwind-tables -Wall -Wextra -Werror \
     -c Menu/memstream.c -o Compat/memstream.obj
-python3 -B Compat/aplicar.py "$GAME"
+python3 -B Compat/apply.py "$GAME"
 (cd "$GAME" && wine "./Payback 3 - Compat.exe")
 ```
 

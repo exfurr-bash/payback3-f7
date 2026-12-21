@@ -24,7 +24,7 @@ python3 -B install.py "$GAME"
 python3 -B install.py "$GAME" --graphics
 ```
 
-The installer checks the executable and library hashes, builds F7 locally and writes new files next to the game. It recognizes 1.2.1 Beta and the earlier build listed in [Menu/montar.py](Menu/montar.py). You only need one installation. If an output file differs, the installer stops before writing any files. Move the conflicting file aside and try again.
+The installer checks the executable and library hashes, builds F7 locally and writes new files next to the game. It recognizes 1.2.1 Beta and the earlier build listed in [Menu/build.py](Menu/build.py). You only need one installation. If an output file differs, the installer stops before writing any files. Move the conflicting file aside and try again.
 
 ## Play
 
@@ -45,7 +45,7 @@ Run one launcher at a time. Add `--debug` to see diagnostic output in the termin
 | Ctrl + F8 | Heal or repair |
 | Ctrl + F9 | Brake |
 
-**Infinite coins starts enabled.** Uncheck it to use your regular balance. Local purchases can still change your progress. Gameplay changes are suspended in online rooms.
+**Infinite coins is enabled by default.** Uncheck it to use your regular balance. Local purchases can still change your progress. Gameplay changes are suspended in online rooms.
 
 The launchers keep up to five distinct save backups in `Backups F7`. Opening an executable directly skips the backup. Open `Payback 3.exe` to play without F7. The original Portuguese launcher names and flags still work. Set `PB3_LANG=pt-BR` or `PB3_LANG=en` to override the language of terminal tools independently of the in-game preference.
 
@@ -64,6 +64,18 @@ python3 -B install.py "$GAME" --graphics --verify
 ```
 
 The integration tests run on Linux x64. They exercise local game routines with simulated window, input and entity data. Check animation, physics and performance in a live game. Different compiler and SPIRV-Tools versions can produce different files.
+
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| [Menu](Menu/) | F7 source, build scripts, Wine launcher and save backups |
+| [Menu/tests](Menu/tests/) | Integration harness, backup checks and simulated launches |
+| [Graphics](Graphics/) | Shader adjustments and profile generator |
+| [Compat](Compat/) | Standalone compatibility tool for the beta |
+| [docs](docs/) | English guides and Brazilian Portuguese translations |
+
+Use `install.py` and `test.sh` for the English commands. The Portuguese entry points `instalar.py` and `testar.sh` remain available. The installer keeps existing game-side filenames so older shortcuts and backups continue to work.
 
 ## Contributing
 

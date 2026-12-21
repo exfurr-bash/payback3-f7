@@ -212,7 +212,7 @@ static void testar(){
  #define HP V(short,a+0x600)
  #define AM(i) V(short,a+0x608+(i)*2)
  #define PASSO() movimento(0,a,0)
-#include "partida.h"
+#include "gameplay.h"
 #include "ux.h"
 int main(int argc,char**argv){
  FILE*f=fopen("simbolos","r");assert(f);

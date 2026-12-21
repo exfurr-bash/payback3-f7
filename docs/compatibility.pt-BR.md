@@ -10,7 +10,7 @@ Na raiz do repositório, defina a variável `JOGO` conforme o [guia de instalaç
 clang -target x86_64-pc-windows-msvc -O2 -ffreestanding -fno-builtin \
     -fno-stack-protector -funwind-tables -Wall -Wextra -Werror \
     -c Menu/memstream.c -o Compat/memstream.obj
-PB3_LANG=pt-BR python3 -B Compat/aplicar.py "$JOGO"
+PB3_LANG=pt-BR python3 -B Compat/apply.py "$JOGO"
 (cd "$JOGO" && wine "./Payback 3 - Compat.exe")
 ```
 

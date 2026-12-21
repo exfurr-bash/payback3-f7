@@ -4,7 +4,7 @@ from zipfile import ZipFile
 from concurrent.futures import ThreadPoolExecutor
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from salvar import copiar
+from backup import copiar
 with TemporaryDirectory() as tmp:
     r=Path(tmp)
     pasta=r/'game-data'

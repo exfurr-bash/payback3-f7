@@ -21,7 +21,8 @@ for installation in [Path(arg).resolve() for arg in sys.argv[1:]] or [None]:
         (folder/'libpayback3.so').touch()
         (folder/'game-data').mkdir()
         for name in ('salvar.py', 'pb3_i18n.py'):
-            shutil.copy2((installation or root/'Menu')/name, folder/name)
+            source = 'backup.py' if name == 'salvar.py' else name
+            shutil.copy2(installation/name if installation else root/'Menu'/source, folder/name)
         wine = folder/'wine'
         wine.write_text('''#!/usr/bin/env bash
 if [[ "$1" == --version ]]; then echo "Test launcher"; exit 0; fi

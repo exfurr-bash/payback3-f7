@@ -6,71 +6,72 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from Graficos import gerar
-from Menu import montar
+from Graphics import generate
+from Menu import build
 from Menu.pb3_i18n import tr
 
-RAIZ = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent
 
 
-def arquivos(jogo, graficos, trabalho):
-    subprocess.run(['sh', RAIZ/'Menu/compilar.sh', trabalho], check=True)
-    versao, menu = montar.construir(jogo, trabalho)
-    print(tr('Detected build —', 'Base reconhecida —'), versao)
-    yield montar.NOME, menu, 0o644
-    yield 'salvar.py', (RAIZ/'Menu/salvar.py').read_bytes(), 0o644
-    yield 'pb3_i18n.py', (RAIZ/'Menu/pb3_i18n.py').read_bytes(), 0o644
-    launcher = (RAIZ/'Menu/launch.sh').read_bytes()
+def outputs(game_dir, graphics, work_dir):
+    subprocess.run(['sh', ROOT/'Menu/compile.sh', work_dir], check=True)
+    version, menu = build.build_menu(game_dir, work_dir)
+    print(tr('Detected build —', 'Base reconhecida —'), version)
+    yield build.OUTPUT_NAME, menu, 0o644
+    # Preserve the installed filename used by existing Wine launchers.
+    yield 'salvar.py', (ROOT/'Menu/backup.py').read_bytes(), 0o644
+    yield 'pb3_i18n.py', (ROOT/'Menu/pb3_i18n.py').read_bytes(), 0o644
+    launcher = (ROOT/'Menu/launch.sh').read_bytes()
     for name in ('Play with F7.sh', 'Jogar com mod.sh'):
         yield name, launcher, 0o755
-    if graficos:
-        for perfil in gerar.PERFIS:
-            dados = gerar.gerar(menu, perfil, versao == '1.2.1 Beta')
-            yield gerar.nome(perfil), dados, 0o644
+    if graphics:
+        for profile in generate.PROFILES:
+            data = generate.build_profile(menu, profile, version == '1.2.1 Beta')
+            yield generate.filename(profile), data, 0o644
         for name in ('Play with graphics.sh', 'Play Realistic.sh', 'Jogar com gráficos.sh', 'Jogar Realista.sh'):
             yield name, launcher, 0o755
 
 
-def instalar(jogo, graficos, verificar):
-    if not jogo.is_dir():
-        raise ValueError(tr(f'Game folder not found at {jogo}', f'Pasta do jogo ausente em {jogo}'))
-    if jogo == RAIZ or RAIZ in jogo.parents:
+def install(game_dir, graphics, verify):
+    if not game_dir.is_dir():
+        raise ValueError(tr(f'Game folder not found at {game_dir}', f'Pasta do jogo ausente em {game_dir}'))
+    if game_dir == ROOT or ROOT in game_dir.parents:
         raise ValueError(tr('Keep the game installation outside the repository.', 'Mantenha a instalação do jogo fora do repositório.'))
     with tempfile.TemporaryDirectory() as tmp:
-        trabalho = Path(tmp)
-        pendentes = []
+        work_dir = Path(tmp)
+        pending = []
         # Check all destinations for conflicts before publishing any output.
-        for nome, dados, modo in arquivos(jogo, graficos, trabalho):
-            destino = jogo/nome
-            if destino.is_symlink():
-                raise ValueError(tr(f'The destination is a symlink. Preserved {destino}', f'O destino é um link. Arquivo preservado em {destino}'))
-            if destino.exists():
-                if destino.read_bytes() != dados:
-                    raise ValueError(tr(f'File differs. Move it before installing to {destino}', f'Conteúdo diferente. Mova o arquivo antes de instalar em {destino}'))
-                if modo == 0o755 and not os.access(destino, os.X_OK):
-                    raise ValueError(tr(f'Missing execute permission on {destino}', f'Falta permissão de execução em {destino}'))
-                print(tr('Verified —', 'Conferido —'), nome)
-            elif verificar:
-                raise ValueError(tr(f'Missing file at {destino}', f'Arquivo ausente em {destino}'))
+        for name, data, mode in outputs(game_dir, graphics, work_dir):
+            destination = game_dir/name
+            if destination.is_symlink():
+                raise ValueError(tr(f'The destination is a symlink. Preserved {destination}', f'O destino é um link. Arquivo preservado em {destination}'))
+            if destination.exists():
+                if destination.read_bytes() != data:
+                    raise ValueError(tr(f'File differs. Move it before installing to {destination}', f'Conteúdo diferente. Mova o arquivo antes de instalar em {destination}'))
+                if mode == 0o755 and not os.access(destination, os.X_OK):
+                    raise ValueError(tr(f'Missing execute permission on {destination}', f'Falta permissão de execução em {destination}'))
+                print(tr('Verified —', 'Conferido —'), name)
+            elif verify:
+                raise ValueError(tr(f'Missing file at {destination}', f'Arquivo ausente em {destination}'))
             else:
-                (trabalho/nome).write_bytes(dados)
-                pendentes.append((destino, modo, sha256(dados).digest()))
+                (work_dir/name).write_bytes(data)
+                pending.append((destination, mode, sha256(data).digest()))
 
-        for destino, modo, digest in pendentes:
+        for destination, mode, digest in pending:
             # A hard link prevents replacement if another process creates the destination.
-            with tempfile.NamedTemporaryFile(dir=jogo, delete=False) as f:
-                parcial = Path(f.name)
+            with tempfile.NamedTemporaryFile(dir=game_dir, delete=False) as f:
+                partial = Path(f.name)
                 try:
-                    f.write((trabalho/destino.name).read_bytes())
+                    f.write((work_dir/destination.name).read_bytes())
                     f.flush()
                     os.fsync(f.fileno())
-                    parcial.chmod(modo)
-                    if sha256(parcial.read_bytes()).digest() != digest:
-                        raise OSError(tr(f'Write error at {destino}', f'Erro de gravação em {destino}'))
-                    os.link(parcial, destino)
+                    partial.chmod(mode)
+                    if sha256(partial.read_bytes()).digest() != digest:
+                        raise OSError(tr(f'Write error at {destination}', f'Erro de gravação em {destination}'))
+                    os.link(partial, destination)
                 finally:
-                    parcial.unlink(missing_ok=True)
-            print(tr('Installed —', 'Instalado —'), destino.name)
+                    partial.unlink(missing_ok=True)
+            print(tr('Installed —', 'Instalado —'), destination.name)
 
 
 def main():
@@ -85,7 +86,7 @@ def main():
                         help=tr('compare files without installing', 'comparar sem instalar'))
     args = parser.parse_args()
     try:
-        instalar(args.folder.expanduser().resolve(), args.graphics, args.verify)
+        install(args.folder.expanduser().resolve(), args.graphics, args.verify)
     except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
         parser.exit(1, tr('Failed to prepare F7. ', 'Falha ao preparar o F7. ') + str(error) + '\n')
 

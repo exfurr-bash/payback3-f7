@@ -26,7 +26,7 @@ python3 -B instalar.py "$JOGO"
 python3 -B instalar.py "$JOGO" --graficos
 ```
 
-O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita a beta 1.2.1 e a compilação anterior identificada em [Menu/montar.py](Menu/montar.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
+O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita a beta 1.2.1 e a compilação anterior identificada em [Menu/build.py](Menu/build.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
 
 ## Como jogar
 
@@ -66,6 +66,18 @@ python3 -B instalar.py "$JOGO" --graficos --verificar
 ```
 
 Os ensaios de integração rodam em Linux x64 e usam rotinas da cópia local com janela, entrada e entidades simuladas. Animações, física e desempenho precisam de avaliação em partida. Versões diferentes do compilador ou do SPIRV-Tools podem produzir arquivos diferentes.
+
+## Estrutura do repositório
+
+| Diretório | Conteúdo |
+| --- | --- |
+| [Menu](Menu/) | Código do F7, compilação, inicializador para Wine e cópias de progresso |
+| [Menu/tests](Menu/tests/) | Testes de integração, cópias de segurança e inicializações simuladas |
+| [Graphics](Graphics/) | Ajustes dos shaders e gerador de perfis gráficos |
+| [Compat](Compat/) | Correção independente de compatibilidade da beta |
+| [docs](docs/) | Guias em inglês e português do Brasil |
+
+Os comandos principais são `install.py` e `test.sh`. Os atalhos `instalar.py` e `testar.sh` continuam disponíveis. Os nomes dos arquivos instalados foram preservados para manter a compatibilidade com os atalhos e as cópias de segurança existentes.
 
 ## O que pode entrar no Git
 
