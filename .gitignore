@@ -1,0 +1,21 @@
+# Lista permitida. Mantenha jogo, backups, objetos, saves e logs fora do Git.
+*
+!/.gitignore
+!/README.md
+!/instalar.py
+!/testar.sh
+!/docs/
+!/docs/*.md
+!/Menu/
+!/Menu/*.c
+!/Menu/*.py
+!/Menu/*.sh
+!/Menu/testes/
+!/Menu/testes/*.c
+!/Menu/testes/*.h
+!/Menu/testes/*.py
+!/Graficos/
+!/Graficos/*.py
+!/Graficos/*.sh
+!/Compat/
+!/Compat/*.py
