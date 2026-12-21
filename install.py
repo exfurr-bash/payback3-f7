@@ -26,7 +26,7 @@ def outputs(game_dir, graphics, work_dir):
         yield name, launcher, 0o755
     if graphics:
         for profile in generate.PROFILES:
-            data = generate.build_profile(menu, profile, version == '1.2.1 Beta')
+            data = generate.build_profile(menu, profile, version)
             yield generate.filename(profile), data, 0o644
         for name in ('Play with graphics.sh', 'Play Realistic.sh', 'Jogar com gráficos.sh', 'Jogar Realista.sh'):
             yield name, launcher, 0o755

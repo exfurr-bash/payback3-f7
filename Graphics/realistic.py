@@ -4,10 +4,11 @@ from struct import pack_into, unpack_from
 from .effects import add_constants, indirect_light, find_once, shadows, replace_once, taa, tonemap
 
 
-def scale(b, beta, dt, dr):
+def scale(b, version, dt, dr):
     # Defaults for NativeScale, ScaleFloor and ScaleTarget. Explicit user
     # preferences still take precedence and F10 stays available.
-    table = (0x1cbdfc0 if beta else 0x1ca3580) - dr
+    beta = version != 'original'
+    table = {'original': 0x1ca3580, '1.2.1 Beta': 0x1cbdfc0, '1.3 Beta': 0x1d487c0}[version] - dr
     piso = table + (21 if beta else 19)*4
     if unpack_from('<3I', b, table) != (0, 1, 1) or unpack_from('<2I', b, piso) != (2, 0):
         raise ValueError(tr('Unknown video settings table', 'Tabela de vídeo desconhecida'))
@@ -16,7 +17,8 @@ def scale(b, beta, dt, dr):
     if beta:
         # This version sets two defaults in wmain.
         # Compatibility mode may still choose 60% and 30 FPS.
-        i, j = 0x4080f-dt, 0x4087c-dt
+        i, j = (0x4529f, 0x4530c) if version=='1.3 Beta' else (0x4080f, 0x4087c)
+        i, j = i-dt, j-dt
         if b[i:i+6] != bytes.fromhex('41 b8 03 00 00 00') or b[j:j+5] != bytes.fromhex('45 01 c0 eb 94'):
             raise ValueError(tr('Unrecognized video initialization', 'Inicialização de vídeo desconhecida'))
         pack_into('<I', b, i+2, 1)

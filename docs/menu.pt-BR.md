@@ -4,7 +4,7 @@
 
 O F7 começa em inglês. Em uma partida local, acesse **F7 → Language / Idioma → Português (Brasil)**. A escolha fica em `PB3-F7.ini` e vale para todos os perfis. O inicializador lê essa preferência na próxima abertura.
 
-Abra **Jogar com mod.sh**, **Jogar com gráficos.sh** ou **Jogar Realista.sh** na pasta da edição desejada. Todas as opções abaixo valem para os três inicializadores. A beta mantém a correção de compatibilidade de `open_memstream`.
+Abra **Jogar com mod.sh**, **Jogar com gráficos.sh** ou **Jogar Realista.sh** na pasta da edição desejada. Todas as opções abaixo valem para os três inicializadores. A beta 1.3 tem sua própria correção de salvamento. O F7 aplica a correção de `open_memstream` somente na beta 1.2.1.
 
 ## Primeiros passos
 

@@ -2,9 +2,11 @@
 
 **English** · [Português (Brasil)](compatibility.pt-BR.md) · [Installation](../README.md)
 
+Version 1.3 Beta includes a native fix. This standalone tool is for 1.2.1 Beta only.
+
 F7 already includes the `open_memstream` implementation. Use the standalone tool to test the fix without the menu. Close the game and back up `game-data` before testing.
 
-From the repository root, set `GAME` as shown in the [installation guide](../README.md) and run the following commands.
+From the repository root, set `GAME` to your 1.2.1 Beta folder as shown in the [installation guide](../README.md) and run the following commands.
 
 ```bash
 clang -target x86_64-pc-windows-msvc -O2 -ffreestanding -fno-builtin \

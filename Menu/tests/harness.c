@@ -236,7 +236,11 @@ int main(int argc,char**argv){
  stub("__imp_GetKeyState",estado);stub("wnd",encaminhar);stub("pc_cursor",travar);stub("__imp_GetWindowRect",retangulo);
  stub("__imp_GetCapture",captura);stub("__imp_ReleaseCapture",captura);stub("__imp_SetCapture",cursor);stub("__imp_SetCursor",cursor);stub("__imp_LoadCursorW",carregar);
  stub("__imp_fmaf",fundir);stub("__imp_fma",fundird);stub("__imp_fminf",minimo);stub("__imp_fmaxf",maximo);stub("__imp_floorf",pisof);stub("__imp_floor",piso);stub("__imp_truncf",truncar);stub("__imp_ceilf",teto);
- assert(!mprotect((void*)(base+0x1000),0x194b000-0x1000,5));
+ // Derive the executable range from the loaded PE section table.
+ assert(!memcmp(h+0x188,".text",5));
+ U text_rva=V(U,h+0x188+12),text_size=V(U,h+0x188+8);
+ assert(text_rva==0x1000 && text_size<size-text_rva);
+ assert(!mprotect((void*)(base+text_rva),text_size,PROT_READ|PROT_EXEC));
  assert(!mprotect((void*)buscar("moeda"),buscar("constantes")-buscar("moeda"),5));
  Q p=buscar("entrada");
  movimento=(Mov)(p+5+V(int32_t,p+1));

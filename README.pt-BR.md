@@ -17,7 +17,7 @@ Este repositório contém os fontes do mod, os geradores, os inicializadores par
 3. Na raiz do repositório, defina `JOGO` com o caminho da pasta que contém `Payback 3.exe`, `libpayback3.so` e `assets`. Escolha uma das duas instalações abaixo.
 
 ```bash
-JOGO="/caminho/para/Payback 3 - 1.2.1 Beta"
+JOGO="/caminho/para/Payback 3 - 1.3 Beta"
 
 # Menu F7 com o visual padrão
 python3 -B instalar.py "$JOGO"
@@ -26,7 +26,11 @@ python3 -B instalar.py "$JOGO"
 python3 -B instalar.py "$JOGO" --graficos
 ```
 
-O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita a beta 1.2.1 e a compilação anterior identificada em [Menu/build.py](Menu/build.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
+O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita as betas 1.3 e 1.2.1 e a versão original listada em [Menu/build.py](Menu/build.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
+
+## Versão 1.3 Beta
+
+Instale em uma cópia limpa da 1.3. Guarde a instalação anterior com os saves como backup. O mod usa a correção de salvamento nativa da 1.3, mantém as novas verificações do histórico temporal e preserva os quatro shaders novos de nuvens. Só a 1.2.1 precisa da correção de fluxo de memória incluída no mod.
 
 ## Como jogar
 
@@ -53,7 +57,7 @@ Os inicializadores tentam manter os cinco últimos estados distintos de progress
 
 - [Menu, atalhos, limitações e recuperação do progresso](docs/menu.pt-BR.md)
 - [Perfis Equilibrado, Qualidade e Realista](docs/graphics.pt-BR.md)
-- [Correção de compatibilidade da beta sem o menu](docs/compatibility.pt-BR.md)
+- [Correção de compatibilidade da beta 1.2.1 sem o menu](docs/compatibility.pt-BR.md)
 
 ## Testes e verificação
 
@@ -74,7 +78,7 @@ Os ensaios de integração rodam em Linux x64 e usam rotinas da cópia local com
 | [Menu](Menu/) | Código do F7, compilação, inicializador para Wine e cópias de progresso |
 | [Menu/tests](Menu/tests/) | Testes de integração, cópias de segurança e inicializações simuladas |
 | [Graphics](Graphics/) | Ajustes dos shaders e gerador de perfis gráficos |
-| [Compat](Compat/) | Correção independente de compatibilidade da beta |
+| [Compat](Compat/) | Correção independente de compatibilidade da beta 1.2.1 |
 | [docs](docs/) | Guias em inglês e português do Brasil |
 
 Os comandos principais são `install.py` e `test.sh`. Os atalhos `instalar.py` e `testar.sh` continuam disponíveis. Os nomes dos arquivos instalados foram preservados para manter a compatibilidade com os atalhos e as cópias de segurança existentes.

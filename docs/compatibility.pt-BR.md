@@ -2,9 +2,11 @@
 
 [English](compatibility.md) · **Português (Brasil)**
 
+A beta 1.3 já corrige o salvamento. Use esta ferramenta somente na beta 1.2.1.
+
 A implementação de `open_memstream` já faz parte do F7. Use a ferramenta independente somente para testar a correção sem o menu. Feche o jogo e faça uma cópia de segurança de `game-data` antes de testar.
 
-Na raiz do repositório, defina a variável `JOGO` conforme o [guia de instalação](../README.pt-BR.md) e execute os comandos abaixo.
+Na raiz do repositório, defina a variável `JOGO` com a pasta da beta 1.2.1 conforme o [guia de instalação](../README.pt-BR.md) e execute os comandos abaixo.
 
 ```bash
 clang -target x86_64-pc-windows-msvc -O2 -ffreestanding -fno-builtin \

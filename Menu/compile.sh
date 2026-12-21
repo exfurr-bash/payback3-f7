@@ -11,3 +11,4 @@ compile_menu() {
 }
 compile_menu -o "$output_dir/menu.obj"
 compile_menu -DBETA -o "$output_dir/menu-beta.obj"
+compile_menu -DBETA_13 -o "$output_dir/menu-1.3.obj"

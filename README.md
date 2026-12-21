@@ -15,7 +15,7 @@ This independent mod targets the Windows x64 port of Payback 3. **You need your 
 3. From the repository root, set `GAME` to the folder containing `Payback 3.exe`, `libpayback3.so` and `assets`. Choose one installation command.
 
 ```bash
-GAME="/path/to/Payback 3 - 1.2.1 Beta"
+GAME="/path/to/Payback 3 - 1.3 Beta"
 
 # F7 with the original graphics
 python3 -B install.py "$GAME"
@@ -24,7 +24,11 @@ python3 -B install.py "$GAME"
 python3 -B install.py "$GAME" --graphics
 ```
 
-The installer checks the executable and library hashes, builds F7 locally and writes new files next to the game. It recognizes 1.2.1 Beta and the earlier build listed in [Menu/build.py](Menu/build.py). You only need one installation. If an output file differs, the installer stops before writing any files. Move the conflicting file aside and try again.
+The installer checks the executable and library hashes, builds F7 locally and writes new files next to the game. It recognizes 1.3 Beta, 1.2.1 Beta and the original build listed in [Menu/build.py](Menu/build.py). You only need one installation. If an output file differs, the installer stops before writing any files. Move the conflicting file aside and try again.
+
+## Version 1.3 Beta
+
+Install to a clean copy of 1.3. Keep the previous installation and its saves as a backup. The mod uses the native 1.3 save fix, keeps the updated temporal history checks and leaves the four new cloud shaders intact. Only 1.2.1 needs the bundled memory stream fix.
 
 ## Play
 
@@ -51,7 +55,7 @@ The launchers keep up to five distinct save backups in `Backups F7`. Opening an 
 
 - [Menu reference, shortcuts and save recovery](docs/menu.md)
 - [Balanced, Quality and Realistic graphics profiles](docs/graphics.md)
-- [Standalone compatibility fix for the beta](docs/compatibility.md)
+- [Standalone compatibility fix for 1.2.1 Beta](docs/compatibility.md)
 
 ## Test and verify
 
@@ -72,7 +76,7 @@ The integration tests run on Linux x64. They exercise local game routines with s
 | [Menu](Menu/) | F7 source, build scripts, Wine launcher and save backups |
 | [Menu/tests](Menu/tests/) | Integration harness, backup checks and simulated launches |
 | [Graphics](Graphics/) | Shader adjustments and profile generator |
-| [Compat](Compat/) | Standalone compatibility tool for the beta |
+| [Compat](Compat/) | Standalone compatibility tool for 1.2.1 Beta |
 | [docs](docs/) | English guides and Brazilian Portuguese translations |
 
 Use `install.py` and `test.sh` for the English commands. The Portuguese entry points `instalar.py` and `testar.sh` remain available. The installer keeps existing game-side filenames so older shortcuts and backups continue to work.

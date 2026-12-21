@@ -2,7 +2,7 @@
 
 **English** · [Português (Brasil)](menu.pt-BR.md) · [Installation](../README.md)
 
-Start **Play with F7.sh**, **Play with graphics.sh** or **Play Realistic.sh**. All launchers support the same menu. The beta includes the `open_memstream` compatibility fix.
+Start **Play with F7.sh**, **Play with graphics.sh** or **Play Realistic.sh**. All launchers support the same menu. Version 1.3 Beta handles saves natively. F7 supplies the `open_memstream` compatibility fix only for 1.2.1 Beta.
 
 ## First steps
 

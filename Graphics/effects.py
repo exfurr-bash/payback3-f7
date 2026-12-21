@@ -72,18 +72,21 @@ def taa(t, q):
                    '%272 = OpExtInst %float %1 FMax %270 %gfx_piso')
     # Reuse the reprojected, clamped history. Give the current frame
     # more weight when colors diverge, keeping history rejection intact.
-    return replace_once(t, """%355 = OpFSub %v3float %202 %480
-%357 = OpVectorTimesScalar %v3float %355 %315""",
-                       """%355 = OpFSub %v3float %gfx_limpo %480
-%gfx_erro = OpDot %float %355 %355
+    # 1.3 updated temporal history rejection. Use its own history and
+    # blend weight rather than substituting the old rejection calculation.
+    blend = find_once(t, r'^(%\d+) = OpFSub %v3float %202 (%\d+)\n'
+                         r'(%\d+) = OpVectorTimesScalar %v3float \1 (%\d+)$')
+    delta, history, weighted, weight = blend.groups()
+    return replace_once(t, blend[0], f"""{delta} = OpFSub %v3float %gfx_limpo {history}
+%gfx_erro = OpDot %float {delta} {delta}
 %gfx_faixa = OpFMul %float %gfx_k %gfx_tres
 %gfx_divisor = OpFAdd %float %gfx_erro %gfx_faixa
 %gfx_mudou = OpFDiv %float %gfx_erro %gfx_divisor
 %gfx_reagir = OpFMul %float %gfx_mudou %gfx_resposta
-%gfx_restante = OpFSub %float %float_1 %315
+%gfx_restante = OpFSub %float %float_1 {weight}
 %gfx_delta = OpFMul %float %gfx_restante %gfx_reagir
-%gfx_peso = OpFAdd %float %315 %gfx_delta
-%357 = OpVectorTimesScalar %v3float %355 %gfx_peso""")
+%gfx_peso = OpFAdd %float {weight} %gfx_delta
+{weighted} = OpVectorTimesScalar %v3float {delta} %gfx_peso""")
 
 
 def tonemap(t, q):

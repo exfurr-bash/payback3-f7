@@ -31,7 +31,10 @@ def find_modules(b):
     pe,_,dt,dr=map_sections(b)
     gfx=next((s for s in read_sections(b,pe)[0][1:] if s['name']==b'.gfx'),None)
     out={}
-    for item in re.finditer(rb'\x48\x8d\x05....\x48\xc7\x84\x24([\xa8\xb8])\0\0\0....\x48\x89\x84\x24([\xb0\xc0])\0\0\0', b[:0x50000],re.S):
+    for item in re.finditer(rb'\x48\x8d\x05....\x48\xc7\x84\x24([\xa8\xb8\xe8])\0\0\0....\x48\x89\x84\x24([\xb0\xc0\xf0])\0\0\0', b[:0x50000],re.S):
+        # The descriptor stack slot moves in 1.3. Size precedes the pointer.
+        if item[2][0] != item[1][0]+8:
+            continue
         i=item.start()
         rva=rel(b,i+3,dt)
         a=rva-dr
@@ -62,7 +65,7 @@ def compile_module(n,blob,profile):
     return compiled
 
 
-def build_profile(original,profile,beta):
+def build_profile(original,profile,version):
     """Use the in-memory F7 build from the verified base."""
     pe,header,dt,dr=map_sections(original)
     op=pe+20
@@ -79,6 +82,9 @@ def build_profile(original,profile,beta):
         return rva
 
     modules=find_modules(original)
+    if version == '1.3 Beta':
+        require(len(modules) == 49 and sum(n.startswith('Cloud') for n in modules) >= 4,
+                tr('Incomplete 1.3 shader list', 'Catálogo de shaders da 1.3 incompleto'))
     compiled_modules={}
     for n,(i,a,k) in modules.items():
         if effect(n) is None:
@@ -94,7 +100,11 @@ def build_profile(original,profile,beta):
     # and PB3_NO_AF compatibility paths independent.
     af=pack('<f',PROFILES[profile])
     limit_rva=append_data(af)
-    locations=(0x1b7e4,0x1b87f) if beta else (0x186f2,0x18626)
+    locations={
+        'original': (0x186f2,0x18626),
+        '1.2.1 Beta': (0x1b7e4,0x1b87f),
+        '1.3 Beta': (0x1cf7d,0x1d018),
+    }[version]
     for rva,previous in zip(locations,(4.,8.)):
         i=rva-dt
         previous_pos=rel(original,i+4,dt)-dr
@@ -103,7 +113,7 @@ def build_profile(original,profile,beta):
         pack_into('<i',b,i+4,limit_rva-rva-8)
 
     if profile=='Realistic':
-        realistic.scale(b,beta,dt,dr)
+        realistic.scale(b,version,dt,dr)
 
     size=len(b)-pos
     raw_size=align(size,file_align)

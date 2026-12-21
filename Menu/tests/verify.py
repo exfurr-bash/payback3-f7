@@ -22,7 +22,9 @@ def verify(folder):
         ext={n:sections[i]['rva']+v for n,i,v in names.values() if i>0}
         sec={s['name']:s for s in sections[1:]}
         code=sec[b'.mod']
-        beta=ext['pc_directions']==0x2f940
+        version=m.BUILDS[m.sha256((folder/'Payback 3.exe').read_bytes()).hexdigest()]
+        layout=m.LAYOUTS[version]
+        build_index=('original', '1.2.1 Beta', '1.3 Beta').index(version)
         data=sec[b'.mconst']
         rva,n=unpack_from('<II',b,pe+20+112+24)
         assert n%12==0
@@ -37,7 +39,11 @@ def verify(folder):
         def target(rva,size=5):
             i=sec[b'.text']['pos']+rva-sec[b'.text']['rva']
             return rva+size+unpack_from('<i',b,i+size-4)[0]
-        if beta:assert code['rva']<=target(0x3d952,7)<data['rva']
+        if version=='1.2.1 Beta':
+            assert code['rva']<=target(0x3d952,7)<data['rva']
+        elif version=='1.3 Beta':
+            # Keep the native save implementation registered in wmain.
+            assert target(0x422af,7)==0x1e430
         imports="""pc_directions __wrap_arm_call __imp_GetTickCount __imp_GetForegroundWindow
         __imp_GetModuleHandleW __imp_GetProcAddress window pc_enabled pc_modal fn_379bc4 fn_37e9d4
         wnd pc_cursor look_locked __imp_GetKeyState __imp_GetWindowRect __imp_GetCapture
@@ -48,19 +54,20 @@ def verify(folder):
         __imp_fflush __imp_fwrite stride_actor drive_actor walk_held sprint_held frames
         fn_3ffce0 fn_2b3344 fn_247d1c fn_2b5790 fn_25dea8 fn_2a3af4 fn_2e9dd4""".split()
         end={k:ext[k] for k in imports}
-        for label,original,updated in [
-            ('tornado',0x28e7b1,0x298cf1),('tiro',0x429ea5,0x464b85),
-            ('impacto',0x2328fe,0x23ce3e),('batida',0x393932,0x3ce612),
-            ('dano_area',0xbcc4dc,0x2cb15c),('dano_extra',0x3c2a84,0x3fd764)]:
-            destination=target(updated if beta else original)
+        for label,*sites in [
+            ('tornado',0x28e7b1,0x298cf1,0x2fc9b8),('tiro',0x429ea5,0x464b85,0x50f585),
+            ('impacto',0x2328fe,0x23ce3e,0x2a0b3e),('batida',0x393932,0x3ce612,0x4322e2),
+            ('dano_area',0xbcc4dc,0x2cb15c,0x32ee1c),('dano_extra',0x3c2a84,0x3fd764,0x461464)]:
+            destination=target(sites[build_index])
             assert code['rva']<=destination<data['rva']
             end[label]=destination
         end['constantes']=data['rva']
-        assert target(0x10ba5b2 if beta else 0x1080d72,6)==code['rva']
-        end.update(registro=0x3dfc5 if beta else 0x37711,ceu=0xa74d7a if beta else 0xa0aeba,
-            entrada=0x25d936 if beta else 0x2533f6,moeda=code['rva'],mvar=sec[b'.mvar']['rva'],
-            ler_saldo=0x4a697a if beta else 0x46bc9a,despesa=0x4a9f23 if beta else 0x46f243,
-            corrida=target(0x30a2e if beta else 0x2b268,7),andar=target(0x30a1f if beta else 0x2b259,6))
+        assert target(0x1080d72+layout.tornado_shift,6)==code['rva']
+        end.update(registro=layout.window,ceu=0xa0aeba+layout.weather_shift,
+            entrada=layout.directions,moeda=code['rva'],mvar=sec[b'.mvar']['rva'],
+            ler_saldo=(0x46bc9a,0x4a697a,0x55137a)[build_index],
+            despesa=(0x46f243,0x4a9f23,0x554923)[build_index],
+            corrida=target(layout.sprint[0],7),andar=target(layout.walk[0],6))
         (t/'simbolos').write_text(''.join(f'{k} {0x140000000+v:x}\n' for k,v in end.items()))
         run(['gcc','-O2','-fPIE','-pie',str(base/'tests/harness.c'),'-o',str(t/'teste'),'-lm'],check=True)
         run([str(t/'teste')],cwd=t,check=True)

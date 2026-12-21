@@ -1,5 +1,6 @@
-"""Link the COFF object only to the two known builds. Requires Python 3.9+."""
+"""Link the COFF object only to verified builds. Requires Python 3.9+."""
 from pathlib import Path
+from typing import NamedTuple
 if __package__:
     from .pb3_i18n import tr
 else:
@@ -14,12 +15,37 @@ BUILDS = {
         'original',
     '86bb79ba0d6cb42c82e8459b79aac5c79ce93a91f08b47a457333e618eb11005':
         '1.2.1 Beta',
+    '8eebf3117f90c99d9815f168c63110e3a30ba596d663399555a2eaef40ac3d80':
+        '1.3 Beta',
 }
 LIB = '17e571656d1f77fe43420866f4258c3ba33bc453cdf74734c7e92627ca841774'
 OUTPUT_NAME = 'Payback 3 - Menu.exe'
 
-# Each position is a code RVA in the original build. The recompiled
-# weather routines moved together in version 1.2.1.
+class Layout(NamedTuple):
+    obj: str
+    tornado_shift: int
+    weather_shift: int
+    proximity: tuple
+    window: int
+    directions: int
+    walk: tuple
+    sprint: tuple
+
+
+# Only 1.2.1 needs the memstream shim. Version 1.3 has a native fix.
+LAYOUTS = {
+    'original': Layout('menu.obj', 0, 0, (0xbcdc9b, 0xbcdf54), 0x37711, 0x2533f6,
+                       (0x2b259, 0x2bba0, 0x2be00),
+                       (0x2b268, 0x2b2b8, 0x2b2d0, 0x2bbc2, 0x2be0e)),
+    '1.2.1 Beta': Layout('menu-beta.obj', 0x39840, 0x69ec0, (0x2cc91b, 0x2ccbd4),
+                         0x3dfc5, 0x25d936, (0x30a1f, 0x31a88, 0x31b60),
+                         (0x30a2e, 0x30a7a, 0x30a92, 0x31a9b, 0x31b6e)),
+    '1.3 Beta': Layout('menu-1.3.obj', 0x3e440, 0xb57c0, (0x3305db, 0x330894),
+                       0x42915, 0x2c1634, (0x32a1f, 0x33aa8, 0x33b80),
+                       (0x32a2e, 0x32a7a, 0x32a92, 0x33ac2, 0x33b8e)),
+}
+
+# The weather routines moved together relative to their original RVAs.
 CALLS = {
     'eventos_ceu': (0x65962c, [0xa0aeba,0xb808bd,0xb880b0,0xb8ac68,0xb91a24]),
     'eventos_previsao': (0x658020, [0xa1647d,0xa16855,0xa16996,0xa04efa]),
@@ -80,14 +106,14 @@ def read_sections(b, p):
 def link_menu(exe, obj):
     version = BUILDS.get(sha256(exe).hexdigest())
     require(version, tr('Unknown executable. Use an unmodified original.', 'Executável desconhecido. Use o original sem modificações.'))
-    title = version
+    layout = LAYOUTS[version]
     b = bytearray(exe)
     pe = u32(b, 60)+4
     op = pe+20
     secs, symbols, header = read_sections(b, pe)
     ext = {s: secs[idx]['rva']+v for s, idx, v in symbols.values() if idx > 0}
-    # Both builds use the same register to test for an inactive tornado.
-    shift = 0x39840 if title == '1.2.1 Beta' else 0
+    # All supported builds use the same register to test for an inactive tornado.
+    shift = layout.tornado_shift
     ext['tornado_normal'] = 0x1083ca8 + shift
     ext['tornado_armar'] = 0x1083d4b + shift
     # Check signatures without embedding executable fragments.
@@ -98,7 +124,7 @@ def link_menu(exe, obj):
         p = ext[key] + secs[1]['pos'] - secs[1]['rva']
         require(sha256(exe[p:p+size]).hexdigest()==expected, tr('Unexpected tornado routine', 'Rotina do tornado inesperada'))
     # There is also a constant named imports in the data section.
-    if title == '1.2.1 Beta':
+    if version == '1.2.1 Beta':
         ext['imports'] = next(secs[i]['rva']+v for s,i,v in symbols.values()
                               if s=='imports' and i>0 and secs[i]['name']==b'.text')
         require(ext['imports']==0x1cc90, tr('Unexpected compatibility routine', 'Rotina de compatibilidade inesperada'))
@@ -163,21 +189,19 @@ def link_menu(exe, obj):
         pack_into('<i',b,pos+len(prefix),locations[after]-rva-size)
         return pos
 
-    beta = title == '1.2.1 Beta'
     redirect(0x1080d72+shift,b'\x0f\x84','tornado_normal','selecionar_tornado')
     # Proximity to burning vehicles also reaches 2e9b6c through tail jumps
     # that do not write a new return address to x30.
-    for rva in ((0x2cc91b,0x2ccbd4) if beta else (0xbcdc9b,0xbcdf54)):
+    for rva in layout.proximity:
         pos = redirect(rva,b'\xe9','__wrap_arm_call','colisao')
         require(b'\xba'+pack('<I',0x6e9b6c) in exe[pos-24:pos], tr('Unexpected area damage routine', 'Dano de área inesperado'))
-    redirect(0x3dfc5 if beta else 0x37711,b'\x48\x8d\x05','wnd','eventos_janela')
-    if beta:
+    redirect(layout.window,b'\x48\x8d\x05','wnd','eventos_janela')
+    if version == '1.2.1 Beta':
         redirect(0x3d952,bytes.fromhex('4c8d05'),'imports','memstream_import')
-    redirect(0x25d936 if beta else 0x2533f6,b'\xe8','pc_directions','mod_comandos')
+    redirect(layout.directions,b'\xe8','pc_directions','mod_comandos')
     # RIP-relative reads inside pc_directions. The keyboard and the rest
     # of the game continue to use the original input symbols.
-    walk = (0x30a1f,0x31a88,0x31b60) if beta else (0x2b259,0x2bba0,0x2be00)
-    sprint = (0x30a2e,0x30a7a,0x30a92,0x31a9b,0x31b6e) if beta else (0x2b268,0x2b2b8,0x2b2d0,0x2bbc2,0x2be0e)
+    walk, sprint = layout.walk, layout.sprint
     for addresses,before,after in ((walk,'walk_held','mod_andar'),(sprint,'sprint_held','mod_correr')):
         for rva in addresses:
             pos = secs[1]['pos'] + rva-secs[1]['rva']
@@ -186,11 +210,11 @@ def link_menu(exe, obj):
             redirect(rva,b[pos:pos+n],before,after)
     for name,(target,points) in CALLS.items():
         for point in points:
-            pos = redirect(point+(0x69ec0 if beta else 0),b'\xe8','__wrap_arm_call',name)
+            pos = redirect(point+layout.weather_shift,b'\xe8','__wrap_arm_call',name)
             require(b'\xba'+pack('<I',target) in b[pos-128:pos],
                    tr(f'Unexpected Android target at {point:#x}', f'Destino Android inesperado em {point:#x}'))
 
-    # ARM return addresses in x30 match in both versions.
+    # ARM return addresses in x30 match across all supported versions.
     # Check the source and destination of each call before redirecting it.
     for name,target,returns in HOOKS+[(n,*v) for n,v in COINS.items()]:
         found = []
@@ -214,13 +238,15 @@ def link_menu(exe, obj):
                 break
         extras = [0x692f94] if name=='moedas_despesa' else []
         require(sorted(found)==sorted(returns+extras), tr(f'Unexpected calls in {name} {target:#x} {list(map(hex,found))}', f'Chamadas inesperadas em {name} {target:#x} {list(map(hex,found))}'))
-    return title, b
+    return version, b
 
 def build_menu(folder, objects=HERE):
     require(sha256((folder/'libpayback3.so').read_bytes()).hexdigest()==LIB,
            tr('Unrecognized Android library.', 'Biblioteca Android desconhecida.'))
     exe = (folder/'Payback 3.exe').read_bytes()
-    object_file = 'menu-beta.obj' if BUILDS.get(sha256(exe).hexdigest())=='1.2.1 Beta' else 'menu.obj'
+    version = BUILDS.get(sha256(exe).hexdigest())
+    require(version, tr('Unknown executable. Use an unmodified original.', 'Executável desconhecido. Use o original sem modificações.'))
+    object_file = LAYOUTS[version].obj
     return link_menu(exe, (objects/object_file).read_bytes())
 
 def install(folder):

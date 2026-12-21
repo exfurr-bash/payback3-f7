@@ -1,4 +1,4 @@
-// Local extension for the two known x64 port builds.
+// Local extension for the supported x64 port builds.
 typedef unsigned int U;
 typedef unsigned long long Q;
 typedef unsigned short W;
@@ -287,7 +287,9 @@ static void iniciar(void){
     PUBLICAR(detalhar,p && p[0]=='1');
     ler_preferencias();
     PUBLICAR(pronto,2);
-#ifdef BETA
+#ifdef BETA_13
+    registrar(TR("Beta 1.3 / F7","Menu beta 1.3 / F7"),0);
+#elif defined(BETA)
     registrar(TR("Beta 1.2.1 + memstream / F7","Menu beta 1.2.1 + memstream / F7"),0);
 #else
     registrar(TR("Original build / F7","Menu original / F7"),0);
