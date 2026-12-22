@@ -42,6 +42,13 @@ def verify(folder):
         if version=='1.2.1 Beta':
             assert code['rva']<=target(0x3d952,7)<data['rva']
         elif version=='1.3 Beta':
+            # Check the text actually passed to DrawTextW, not just its presence.
+            label=target(ext['credit_proc']+0x14d,7)
+            credit='Ported by HalkPorts.games (+ tweaked and modded by exfurr)\0'.encode('utf-16le')
+            assert data['rva']<=label and label+len(credit)<=data['rva']+data['size']
+            at=data['pos']+label-data['rva']
+            assert b[at:at+len(credit)]==credit
+            assert code['rva']<=target(ext['startup_credit']+0x231,6)<data['rva']
             # Keep the native save implementation registered in wmain.
             assert target(0x422af,7)==0x1e430
             # Both photo buttons, in SDR and HDR, use one local writer.

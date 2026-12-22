@@ -554,6 +554,15 @@ static W *digitos(W *p,U n,U min) {
 }
 #ifdef BETA_13
 #include "photo.c"
+
+const W f7_credit[] = L"Ported by HalkPorts.games (+ tweaked and modded by exfurr)";
+extern int SetWindowPos(Handle,Handle,int,int,int,int,U);
+int position_credit(Handle h,Handle after,int x,int y,int width,int height,U flags){
+    // The port sizes the text from the height of this single-line window.
+    // Leave the font, corner, timing and all other windows unchanged.
+    if(height>0 && height<=36)width=18*height;
+    return SetWindowPos(h,after,x,y,width,height,flags);
+}
 #endif
 static W *relogio(W *p,U m,W divisor){
     p=digitos(p,m/60,2);*p++=divisor;

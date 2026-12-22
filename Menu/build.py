@@ -229,6 +229,16 @@ def link_menu(exe, obj):
     redirect(layout.window,b'\x48\x8d\x05','wnd','eventos_janela')
     if version == '1.2.1 Beta':
         redirect(0x3d952,bytes.fromhex('4c8d05'),'imports','memstream_import')
+    elif version == '1.3 Beta':
+        # Extend only the startup attribution. Preserve the port's other strings.
+        rdata = next(s for s in secs[1:] if s['name'] == b'.rdata')
+        label = 'Ported by HalkPorts.games\0'.encode('utf-16le')
+        at = exe.index(label, rdata['pos'], rdata['pos'] + rdata['size'])
+        ext['port_credit'] = rdata['rva'] + at - rdata['pos']
+        redirect(ext['credit_proc']+0x14d, b'\x48\x8d\x15', 'port_credit', 'f7_credit')
+        # Convert the indirect SetWindowPos call to a direct call of equal size.
+        pos = redirect(ext['startup_credit']+0x231, b'\xff\x15', '__imp_SetWindowPos', 'position_credit')
+        b[pos:pos+2] = b'\x90\xe8'
     redirect(layout.directions,b'\xe8','pc_directions','mod_comandos')
     # RIP-relative reads inside pc_directions. The keyboard and the rest
     # of the game continue to use the original input symbols.
