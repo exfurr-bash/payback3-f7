@@ -54,7 +54,7 @@ def verify(folder):
         __imp_ReleaseCapture __imp_SetCapture __imp_SetCursor __imp_LoadCursorW __imp_fmaxf
         __imp_fminf __imp_fmaf __imp_floorf __imp_floor __imp_fma __imp_truncf __imp_ceilf
         fn_258020 fn_258504 fn_25962c fn_1ccb40 fn_259078 fn_466284 fn_467018 fn_291248
-        fn_377eb0 fn_37e838 fn_25c340 fn_25c560 fn_37e91c __imp_getenv __imp___acrt_iob_func
+        fn_2885b4 fn_28871c fn_288948 fn_377eb0 fn_37e838 fn_25c340 fn_25c560 fn_37e91c __imp_getenv __imp___acrt_iob_func
         __imp_fflush __imp_fwrite stride_actor drive_actor walk_held sprint_held frames
         fn_3ffce0 fn_2b3344 fn_247d1c fn_2b5790 fn_25dea8 fn_2a3af4 fn_2e9dd4""".split()
         end={k:ext[k] for k in imports}
@@ -67,10 +67,21 @@ def verify(folder):
             end[label]=destination
         end['constantes']=data['rva']
         assert target(0x1080d72+layout.tornado_shift,6)==code['rva']
+        # The old balance and purchase hooks must be gone. The native
+        # branches themselves remain in charge of both operations.
+        assert target((0x46bc9a,0x4a697a,0x55137a)[build_index])==ext['__wrap_arm_call']
+        assert target((0x46f243,0x4a9f23,0x554923)[build_index])==ext['__wrap_arm_call']
+        readers={}
+        for symbol, offset, registers in m.COIN_READS:
+            reader=target(ext[symbol]+offset)
+            assert code['rva']<=reader<data['rva']
+            assert readers.setdefault(registers,reader)==reader
+            # The fallback must perform exactly the original byte read.
+            at=code['pos']+reader-code['rva']
+            assert m.coin_load(registers)+bytes.fromhex('9d c3') in b[at:at+64]
+        assert len(set(readers.values()))==len(readers)
         end.update(registro=layout.window,ceu=0xa0aeba+layout.weather_shift,
-            entrada=layout.directions,moeda=code['rva'],mvar=sec[b'.mvar']['rva'],
-            ler_saldo=(0x46bc9a,0x4a697a,0x55137a)[build_index],
-            despesa=(0x46f243,0x4a9f23,0x554923)[build_index],
+            entrada=layout.directions,codigo=code['rva'],mvar=sec[b'.mvar']['rva'],
             corrida=target(layout.sprint[0],7),andar=target(layout.walk[0],6))
         (t/'simbolos').write_text(''.join(f'{k} {0x140000000+v:x}\n' for k,v in end.items()))
         run(['gcc','-O2','-fPIE','-pie',str(base/'tests/harness.c'),'-o',str(t/'teste'),'-lm'],check=True)

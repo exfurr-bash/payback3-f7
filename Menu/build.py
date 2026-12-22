@@ -64,14 +64,45 @@ HOOKS = [
     ('tornado_jogador',0x65dea8,[0x7ffd60]),
     ('tornado_clima',0x65896c,[0x80109c]),
 ]
-COINS = {
-    'moedas_consulta': (0x777eb0, [
-        0x690970,0x69098c,0x6909b4,0x69127c,0x6912f4,0x692df8,0x69301c]),
-    'moedas_despesa': (0x77e838, [
-        0x5ab098,0x692e4c,0x692f94,0x70164c,0x7016fc,0x701784,0x701820,
-        0x719360,0x719444,0x71999c,0x719b20,0x719bb0,0x71aec4,0x7f2418,
-        0x7f24d8,0x7f3478]),
-}
+# Only reads from the local game UI, interruption timer and spending logic.
+# Offsets are relative to the translated function symbols in all three builds.
+# Each pair describes the source and destination of a single MOVZX byte load.
+COIN_READS = [
+    ('fn_290838', 0x317, 'rax_edx'),       # HUD
+    ('fn_291248', 0x1c, 'rax_edx'),        # affordability
+    ('fn_2912c8', 0x1c, 'rax_edx'),
+    ('body_292d1c', 0x3f2, 'rax_edx'),
+    ('fn_292fe4', 0x75, 'rdx_r8d'),
+    ('fn_37e838', 0x87, 'direct_r9d'),     # spend
+    ('fn_302af8', 0x6f, 'rax_eax'),
+    ('body_30bc5c', 0x553, 'rax_edx'),
+    ('body_30bc5c', 0x74d, 'rax_edx'),
+    ('fn_2885b4', 0x20, 'rdx_r8d'),       # interruption eligibility
+    ('body_28871c', 0x225, 'r10_eax'),    # timer update
+    ('fn_288948', 0x61, 'r8_r10d'),
+    ('fn_290698', 0x312, 'rcx_r8d'),      # countdown overlay
+    ('body_2db5dc', 0x99a, 'rdx_ecx'),
+    ('body_2dd0a0', 0x3b04, 'rdx_ecx'),
+    ('body_2dd0a0', 0x1f0d0, 'rdx_ecx'),
+    ('body_28b498', 0x394, 'rax_eax'),    # local reward and prompt flow
+    ('body_28b498', 0xb15, 'rax_eax'),
+    ('body_28b498', 0xec0, 'r9_r9d'),
+    ('body_28b498', 0x7e22, 'r8_edx'),
+    ('body_28b498', 0xdde7, 'rax_edx'),
+    ('body_28b498', 0x157a8, 'rax_edx'),
+]
+
+def coin_load(registers):
+    """Encode MOVZX r32, byte ptr [base + offset] for site verification."""
+    source, dest = registers.split('_')
+    if source == 'direct':
+        return bytes.fromhex('44 0f b6 0c 25') + pack('<I', 0x466bc83)
+    base = {'rax':0, 'rcx':1, 'rdx':2, 'r8':8, 'r9':9, 'r10':10}[source]
+    reg = {'eax':0, 'ecx':1, 'edx':2, 'r8d':8, 'r9d':9, 'r10d':10}[dest]
+    rex = 0x40 | ((reg >> 3) << 2) | (base >> 3)
+    modrm = 0x80 | ((reg & 7) << 3) | (base & 7)
+    prefix = bytes([rex]) if rex != 0x40 else b''
+    return prefix + bytes([0x0f, 0xb6, modrm]) + pack('<I', 0x79cb)
 
 def require(ok, message):
     if not ok:
@@ -216,7 +247,7 @@ def link_menu(exe, obj):
 
     # ARM return addresses in x30 match across all supported versions.
     # Check the source and destination of each call before redirecting it.
-    hooks = HOOKS + [(n,*v) for n,v in COINS.items()]
+    hooks = HOOKS.copy()
     if version == '1.3 Beta':
         # Save and Share use the same Android buffer bridge. Both stay local.
         hooks += [('camera_photo', 0x50d70c, [0x50d6e8, 0x50d9f0]),
@@ -241,8 +272,17 @@ def link_menu(exe, obj):
                     redirect(rva,b'\xe8','__wrap_arm_call',name)
                     found.append(ret)
                 break
-        extras = [0x692f94] if name=='moedas_despesa' else []
-        require(sorted(found)==sorted(returns+extras), tr(f'Unexpected calls in {name} {target:#x} {list(map(hex,found))}', f'Chamadas inesperadas em {name} {target:#x} {list(map(hex,found))}'))
+        require(sorted(found)==sorted(returns), tr(f'Unexpected calls in {name} {target:#x} {list(map(hex,found))}', f'Chamadas inesperadas em {name} {target:#x} {list(map(hex,found))}'))
+    # Keep the original balance, profile serialization and Android callbacks.
+    # Each leaf reader replaces exactly one load and returns in the same register.
+    for symbol, offset, registers in COIN_READS:
+        rva = ext[symbol] + offset
+        pos = secs[1]['pos'] + rva - secs[1]['rva']
+        expected = coin_load(registers)
+        require(b[pos:pos+len(expected)] == expected,
+                tr(f'Unexpected coin read in {symbol}', f'Leitura de moedas inesperada em {symbol}'))
+        dest = locations['coins_' + registers]
+        b[pos:pos+len(expected)] = pack('<Bi', 0xe8, dest-rva-5).ljust(len(expected), bytes([0x90]))
     return version, b
 
 def build_menu(folder, objects=HERE):

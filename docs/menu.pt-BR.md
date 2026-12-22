@@ -32,7 +32,7 @@ Em **Atalhos e preferências**, escolha uma das oito combinações Ctrl + F1 a F
 
 As opções permanentes, o clima e horário manuais e os atalhos ficam em **PB3-F7.ini**, na pasta da edição. A configuração é compartilhada entre os perfis gráficos dessa instalação. Eventos temporários, alvos de escolta, comandos pendentes e reservas memorizadas só valem na sessão. O diagnóstico de inicialização com `--debug` prevalece ao abrir o jogo.
 
-Cada categoria tem um comando de restauração. Restaurar jogador ou veículo também desliga a proteção conjunta, pois ela atende às duas categorias. Para voltar ao padrão de fábrica, feche o jogo e renomeie **PB3-F7.ini**. As moedas virtuais começam ativas em uma configuração nova.
+Cada categoria tem um comando de restauração. Restaurar jogador ou veículo também desliga a proteção conjunta, pois ela atende às duas categorias. Para voltar ao padrão de fábrica, feche o jogo e renomeie **PB3-F7.ini**. Em uma configuração nova, **Moedas infinitas** começa ativada.
 
 ## Jogador e armas
 
@@ -66,11 +66,13 @@ Em **Clima**, escolha automático, céu limpo, nublado, garoa, chuva, tempestade
 
 ## Moedas, progresso e reversão
 
-**Moedas infinitas** mostra 99.999 no painel e usa saldo virtual para despesas locais. Desmarque para voltar ao saldo normal. Todos os efeitos do menu ficam suspensos em sala online.
+**Moedas infinitas** usa o modo ilimitado do próprio jogo em partidas locais. O jogo controla a exibição das moedas, a verificação dos preços e os gastos. As pausas programadas para anúncios ficam suspensas enquanto a opção está ativa. A pausa manual e os avisos das missões continuam disponíveis.
+
+Desmarque a opção para voltar ao saldo e ao temporizador do perfil. O F7 guarda a escolha em `PB3-F7.ini`, na chave `SaldoReal` (0 para ilimitado, 1 para usar a configuração do perfil). A opção de moedas ilimitadas do arquivo de progresso permanece intacta. Em salas online, o F7 suspende o efeito. Os preços em dinheiro continuam usando o dinheiro da campanha.
 
 Os inicializadores Linux chamam **salvar.py** com Python 3 antes de abrir o Wine. O histórico privado em **Backups F7** contém os cinco últimos estados distintos de `game-data/Payback.ini` e dos arquivos `.sav` presentes na raiz de `game-data`. As cópias são feitas antes de cada partida, e abrir um EXE diretamente pula essa etapa. Uma falha de backup gera aviso no terminal. Para restaurar, feche o jogo, guarde o progresso atual à parte e extraia a cópia desejada na pasta da mesma edição.
 
-Para jogar sem o menu, abra **Payback 3.exe**. O progresso é compartilhado entre os executáveis da mesma instalação. Itens adquiridos em uma partida podem continuar salvos mesmo após desativar o saldo virtual. Guarde suas cópias de progresso em local privado.
+Para jogar sem o menu, abra **Payback 3.exe**. O progresso é compartilhado entre os executáveis da mesma instalação. Itens adquiridos em uma partida podem continuar salvos mesmo após desativar **Moedas infinitas**. Guarde suas cópias de progresso em local privado.
 
 ## Diagnóstico
 
@@ -85,6 +87,7 @@ Abra um dos comandos abaixo na pasta da versão desejada.
 
 Procure as linhas `[PB3]` em **PB3-Menu.log**, **PB3-Graficos.log**, **PB3-Realista.log** ou **PB3-Realista+.log**. Em **Diagnóstico**, mostre o estado no terminal ou ative o relatório a cada três segundos. O menu apresenta contadores de intervenções do mod. Eles não comprovam o efeito final após a física ou o roteiro.
 
+- `moedas=infinitas-nativas` indica que o F7 solicitou o modo ilimitado. `moedas=normais` usa a configuração do perfil.
 - `turbo_shift` conta os passos com Shift reconhecido. `impulsos` e `aceleracoes` contam mudanças aplicadas. Em `motor`, 0 indica inatividade, 1 aguarda a tecla, 2 aguarda ganho de velocidade, 3 indica impulso, 4 indica limite e 5 indica pausa longa.
 - `freios`, `desvirados`, `reparos`, `inventarios` e `escolta` registram o resultado das ações. `sem_alvo` indica tentativas sem candidato. `gravacao_falhou=1` indica falha ao salvar preferências.
 - `bloqueios`, `explosoes_bloqueadas`, `acertos`, `recargas` e `passos` registram as intervenções no combate e na movimentação.

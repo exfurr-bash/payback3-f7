@@ -43,7 +43,8 @@ typedef int (*Avisar)(Handle,const W *,const W *,U);
 // One shared value for the window and the simulation.
 // Bits 0..7 weather, 8..15 time, 16..23 event, 32..63 start time in ms.
 static Q escolha;
-static U em_rede, menu_aberto, saldo_normal;
+static U em_rede, menu_aberto;
+U saldo_normal, pronto;
 
 #ifdef BETA
 #include "memstream.c"
@@ -79,7 +80,7 @@ extern char *getenv(const char *);
 #define VIDA(a) VAL(short,(a)+0x600)
 #define MUNICAO(a,i) VAL(short,(a)+0x608+(i)*2)
 #define QUARTO (HORA/4)
-static U ajustes, detalhar, pronto, fps, ultimo_ceu, natural_ceu, gastos;
+static U ajustes, detalhar, fps, ultimo_ceu, natural_ceu;
 static Q situacao, pedido;
 static Q solicitar_tornado;
 static U tornado_ativo, bloqueios, explosoes, acertos, impulsos, turbo_shift, recargas, passos;
@@ -252,7 +253,8 @@ static void registrar(const char *motivo,U id){
         texto(l,TR(" | weather="," | clima="));titulo(l,10+clima);
         campo(l,TR(" time="," hora="),m/60);letra(l,':');if(m%60<10) letra(l,'0');numero(l,m%60);
         if(evento(v)){texto(l,TR(" event="," evento="));titulo(l,30+evento(v));}
-        campo(l,TR(" | infinite_coins="," | moedas_inf="),!LER(saldo_normal));campo(l,TR(" uses="," usos="),LER(gastos));
+        texto(l,LER(saldo_normal)?TR(" | coins=regular"," | moedas=normais"):
+                                 TR(" | coins=native-unlimited"," | moedas=infinitas-nativas"));
         texto(l,(flags&HABILITAR)?TR(" health=god"," vida=god"):(flags&PE)?TR(" health=full"," vida=cheia"):(flags&REGEN)?TR(" health=regen"," vida=regen"):TR(" health=normal"," vida=normal"));
         campo(l,TR(" ammo="," municao="),!!(flags&AMMO));
         texto(l,(flags&VEICULO_SEGURO)?TR(" repair=god"," reparo=god"):(flags&CARRO)?TR(" repair=full"," reparo=total"):(flags&OFICINA)?TR(" repair=gradual"," reparo=gradual"):TR(" repair=off"," reparo=off"));
@@ -324,27 +326,6 @@ static void amostrar(U agora){
     }
     if(LER(detalhar) && agora-ultimo_log>=3000){ultimo_log=agora;registrar(TR("Status","Estado"),0);}
 }
-// HUD queries and local purchases use record 0xa5.
-// Leave the profile, statistics cache and reward queue untouched.
-static int infinitas(void) {
-    return !LER(saldo_normal) && REDE < 2 && VAL(unsigned char,0x466e530)
-           && !VAL(unsigned char,0x466bc83);
-}
-Q moedas_consulta(Q *ctx, Q destino) {
-    if (destino==0x777eb0 && (U)ctx[0]==0xa5 && infinitas()) {
-        // Only the price check must cover every positive cost.
-        return ctx[0] = ctx[30]==0x69127c ? 0x7fffffffu : 99999u;
-    }
-    return __wrap_arm_call(ctx,destino);
-}
-Q moedas_despesa(Q *ctx, Q destino) {
-    if (destino==0x77e838 && infinitas()) {
-        __atomic_fetch_add(&gastos,1,__ATOMIC_RELAXED);
-        if(LER(detalhar)) registrar(TR("Virtual purchase","Gasto virtual"),0);
-        return ctx[0]=1;
-    }
-    return __wrap_arm_call(ctx,destino);
-}
 // The engine uses one field for player and vehicle health. Only the original
 // control callback receives the actor pointer. The window reads numeric snapshots.
 static const short capacidade[]={250,100,500,100,500,50,5,4800,100,50,400};
@@ -356,6 +337,7 @@ static Q pessoa_a_pe;
 #define CONTAR(x) __atomic_fetch_add(&(x),1,__ATOMIC_RELAXED)
 #include "escort.c"
 #include "gameplay.c"
+#include "coins.c"
 #include "inventory.c"
 #include "recovery.c"
 static void tratar(Q ator,U t,U agora,U flags){

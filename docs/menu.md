@@ -32,7 +32,7 @@ Under **Shortcuts and preferences**, choose Ctrl with F1 through F5, F8, F9 or F
 
 All graphics profiles in the same installation share **PB3-F7.ini**. It stores persistent options, language, manual weather and time, and shortcuts. Timed events, escort targets, queued actions and remembered ammo last only for the session. Launching with `--debug` enables diagnostics at startup.
 
-Each category has a reset command. Resetting player or vehicle settings also disables joint protection. To restore all defaults, close the game and rename **PB3-F7.ini**. A new configuration starts with virtual coins enabled.
+Each category has a reset command. Resetting player or vehicle settings also disables joint protection. To restore all defaults, close the game and rename **PB3-F7.ini**. A new configuration starts with **Infinite coins** enabled.
 
 ## Player and weapons
 
@@ -66,11 +66,13 @@ Choose **Weather** for automatic weather, clear skies, clouds, drizzle, rain, th
 
 ## Coins, saves and recovery
 
-**Infinite coins** displays 99,999 and uses a virtual balance for local spending. Uncheck it to use the regular balance. Gameplay effects are suspended in online rooms.
+**Infinite coins** uses the game's built-in unlimited mode for local play. The game handles the coin display, price checks and spending. Its timed ad breaks are suspended while the option is active. Manual pauses and mission prompts still work.
+
+Uncheck the option to use your profile's own balance and timer again. F7 keeps your choice in `PB3-F7.ini` under `SaldoReal` (0 for unlimited, 1 for the profile setting). It leaves the saved unlimited flag alone. The override is suspended in online rooms. This setting only affects coins. Cash prices still use campaign cash.
 
 The Linux launchers call **salvar.py** with Python 3 before Wine starts. The private **Backups F7** directory holds the last five distinct states of `game-data/Payback.ini` and the `.sav` files at the top level of `game-data`. Launching an executable directly skips this step. A backup failure prints a terminal warning. To restore a backup, close the game, copy your current progress somewhere safe and extract the chosen archive into the same installation directory.
 
-Launch **Payback 3.exe** to play without F7. All executables in the same installation share saves. Items obtained during a session can remain in the save after you turn off virtual coins. Keep your backups private.
+Launch **Payback 3.exe** to play without F7. All executables in the same installation share saves. Items obtained during a session can remain in the save after you turn off **Infinite coins**. Keep your backups private.
 
 ## Diagnostics
 
@@ -85,6 +87,7 @@ Run one command in the game folder.
 
 Look for `[PB3]` in **PB3-Menu.log**, **PB3-Graficos.log**, **PB3-Realista.log** or **PB3-Realista+.log**. Under **Diagnostics**, print the current state or enable a report every three seconds. The counters record interventions by the mod. Physics or scripts can change the final result.
 
+- `coins=native-unlimited` identifies the local override. `coins=regular` uses the profile setting.
 - `turbo_shift` counts steps that detected Shift. `boosts` and `accelerations` count changes applied. The `engine` values mean idle (0), waiting for a key (1), waiting for speed gain (2), boosting (3), at the limit (4) and long pause (5).
 - `brakes`, `flips`, `repairs`, `inventories` and `escort` report actions and targets. `no_target` counts unsuccessful searches. `save_failed=1` means the menu could not save preferences.
 - `blocks`, `explosions_blocked`, `hits`, `reloads` and `steps` record combat and movement changes.

@@ -10,7 +10,7 @@ typedef uint32_t U;
 typedef uint16_t W;
 #define MS __attribute__((ms_abi))
 #define V(t,p) (*(t *)(uintptr_t)(p))
-static U tick=10000,foco=1;
+static U tick=10000,foco=1,spend_events,timer_checks;
 static Q contexto[104] __attribute__((aligned(16)));
 static unsigned char pilha[65536] __attribute__((aligned(16)));
 typedef Q (MS *Func)(Q *);
@@ -119,7 +119,9 @@ static Q MS arm(Q*c,Q dest){
  case 0x6a2a6c:case 0x6a2f78:case 0x6e9b6c:case 0x7cd034:chamadas_dano++;return c[0]=90;
  case 0x777eb0:return ((Func)buscar("fn_377eb0"))(c);
  case 0x77e838:return ((Func)buscar("fn_37e838"))(c);
- case 0x50e00c:return 0;
+ case 0x50e00c:spend_events++;return 0;
+ case 0x6885e0:timer_checks++;return 0;
+ case 0x50ce6c:return c[0]=0;
  case 0x65962c:return processar(c);
  case 0x658020:return ((Func)buscar("fn_258020"))(c);
  case 0x658504:return ((Func)buscar("fn_258504"))(c);
@@ -241,40 +243,62 @@ int main(int argc,char**argv){
  U text_rva=V(U,h+0x188+12),text_size=V(U,h+0x188+8);
  assert(text_rva==0x1000 && text_size<size-text_rva);
  assert(!mprotect((void*)(base+text_rva),text_size,PROT_READ|PROT_EXEC));
- assert(!mprotect((void*)buscar("moeda"),buscar("constantes")-buscar("moeda"),5));
+ assert(!mprotect((void*)buscar("codigo"),buscar("constantes")-buscar("codigo"),5));
  Q p=buscar("entrada");
  movimento=(Mov)(p+5+V(int32_t,p+1));
  adicionar=(Func)buscar("fn_379bc4");saldo=(Func)buscar("fn_37e9d4");
  V(Q,buscar("window"))=1;V(U,buscar("pc_enabled"))=1;V(unsigned char,0x466e530)=1;
 
  testar();
- Q rva=buscar("ler_saldo"),rvg=buscar("despesa");
- Premio leitura=(Premio)(rva+5+V(int32_t,rva+1)),gasto=(Premio)(rvg+5+V(int32_t,rvg+1));
+ Func leitura=(Func)buscar("fn_377eb0"),gasto=(Func)buscar("fn_37e838");
+ Func sem_pausa=(Func)buscar("fn_2885b4"),temporizador=(Func)buscar("fn_28871c");
+ Func aviso_pausa=(Func)buscar("fn_288948");
  Func pode=(Func)buscar("fn_291248");
  memset(contexto,0,sizeof(contexto));contexto[31]=(Q)pilha+32768;
  V(Q,0x9bf0a0)=0x46642b8;
  V(U,0x466bb08)=1;V(Q,0x4665f08)=0x12345;
  U *ganho=(U*)(0x4665f08+12+165*4),*gasto_real=ganho+11;
  *ganho=8;*gasto_real=6;
- #define LER_MOEDAS() (contexto[0]=165,contexto[30]=0x690970,leitura(contexto,0x777eb0),contexto[0])
- #define GASTAR(x) (contexto[0]=x,contexto[30]=0x692f94,contexto[1]=0x45585e,gasto(contexto,0x77e838),contexto[0])
+ #define LER_MOEDAS() (contexto[0]=165,contexto[30]=0x690970,leitura(contexto),contexto[0])
+ #define GASTAR(x) (contexto[0]=x,contexto[30]=0x692f94,contexto[1]=0x45585e,gasto(contexto),contexto[0])
  #define SUFICIENTE(x) (contexto[0]=x,pode(contexto),contexto[0])
- assert(LER_MOEDAS()==99999);
- assert(SUFICIENTE(1000000)==1);
- assert(SUFICIENTE(5)==1);
- for(int i=0;i<10000;i++){assert(GASTAR(1500)==1);assert(LER_MOEDAS()==99999);}
- assert(*ganho==8 && *gasto_real==6);
- clicar(15);clicar(42);assert(rodar(4320000)>0.48f);
+ #define SEM_PAUSA() (sem_pausa(contexto),contexto[0])
+ #define NATIVO V(uint8_t,0x466bc83)
+ // Uninitialized F7 must not change anything. Use the actual menu to load settings.
+ assert(!NATIVO && !SEM_PAUSA());
+ clicar(70);assert(strstr(ultimo,"coins=native-unlimited"));
+ assert(SEM_PAUSA() && LER_MOEDAS()==2);
+ assert(SUFICIENTE(1000000)==1 && SUFICIENTE(5)==1);
+ for(int i=0;i<10000;i++){assert(GASTAR(1500)==1);assert(LER_MOEDAS()==2);}
+ assert(spend_events==10000 && *ganho==8 && *gasto_real==6 && !NATIVO);
+ // Simulate an eligible local session at the end of the native countdown.
+ V(uint8_t,0x339e668)=1;V(Q,0x9bf9d0)=0x700800;V(Q,0x700800)=0x700900;V(U,0x700910)=8;
+ V(U,0x3440668)=V(U,0x3440670)=5500;
+ V(Q,0x3440838)=tick-16;
+ temporizador(contexto);aviso_pausa(contexto);
+ assert(!timer_checks && !contexto[0] && V(U,0x3440668)==5500);
+ clicar(15);clicar(42);assert(strstr(ultimo,"coins=regular"));
+ assert(!SEM_PAUSA());tick+=16;temporizador(contexto);
+ assert(timer_checks==1 && V(U,0x3440668)==5484);
+ V(uint8_t,0x3440590)=1;temporizador(contexto);assert(contexto[0]==1);
+ clicar(42);temporizador(contexto);assert(!contexto[0] && timer_checks==2);
+ clicar(42);V(uint8_t,0x3440590)=0;V(Q,0x700800)=0;
+ V(uint8_t,0x339e668)=0;
+ assert(rodar(4320000)>0.48f);
  assert(LER_MOEDAS()==2);assert(!SUFICIENTE(5));assert(!GASTAR(5));
  assert(SUFICIENTE(1));assert(GASTAR(1));assert(*gasto_real==7 && *ganho==8);assert(LER_MOEDAS()==1);
- clicar(42);assert(LER_MOEDAS()==99999);
- V(U,0x3038bdc)=3;assert(LER_MOEDAS()==1 && !SUFICIENTE(50) && !GASTAR(50));V(U,0x3038bdc)=0;
- V(unsigned char,0x466e530)=0;assert(!LER_MOEDAS() && !GASTAR(50));V(unsigned char,0x466e530)=1;
- assert(LER_MOEDAS()==99999);
+ // An already unlimited profile remains unlimited when F7 is turned off.
+ NATIVO=1;assert(SEM_PAUSA() && SUFICIENTE(500) && GASTAR(500));
+ assert(NATIVO==1 && *gasto_real==7);NATIVO=0;
+ reiniciar();rodar(4320000);assert(!SEM_PAUSA());
+ clicar(42);assert(SEM_PAUSA() && LER_MOEDAS()==1);
+ V(U,0x3038bdc)=2;assert(!SEM_PAUSA() && !SUFICIENTE(50) && !GASTAR(50));V(U,0x3038bdc)=0;
+ V(unsigned char,0x466e530)=0;assert(!SEM_PAUSA() && !LER_MOEDAS() && !GASTAR(50));V(unsigned char,0x466e530)=1;
+ assert(SEM_PAUSA() && !NATIVO);
  contexto[0]=165;contexto[1]=3;adicionar(contexto);
- assert(*ganho==11 && *gasto_real==7 && LER_MOEDAS()==99999);
- clicar(42);assert(LER_MOEDAS()==4);
- puts("OK: 10,000 virtual purchases, price checks, real balance, regular earnings, F7, online room and inactive profile.");
+ assert(*ganho==11 && *gasto_real==7 && LER_MOEDAS()==4);
+ clicar(43);assert(!SEM_PAUSA() && !NATIVO && LER_MOEDAS()==4);
+ puts("OK: Native unlimited mode, 10,000 spends, countdown, regular balance, saved toggle, online and inactive profile.");
  Q a=0x1a00000,modelo=0x1a10000;
  V(Q,a+0x18)=modelo;V(uint8_t,modelo+0x41)=1;V(uint8_t,a+0x7e4)=2;
  V(Q,buscar("stride_actor"))=a;V(U,0x339efe0)=0;

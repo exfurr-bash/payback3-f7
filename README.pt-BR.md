@@ -52,7 +52,7 @@ Execute um inicializador por vez. Acrescente `--debug` para registrar o diagnós
 | Ctrl + F8 | Curar o jogador ou reparar o veículo |
 | Ctrl + F9 | Frear o veículo |
 
-**O saldo virtual começa ativo.** Desmarque **Moedas infinitas** no menu se preferir usar o saldo normal. As compras locais podem alterar seu progresso. Os efeitos de partida do menu são suspensos em salas online.
+**Moedas infinitas** começa ativada e usa o modo ilimitado do próprio jogo em partidas locais. Isso também suspende as pausas programadas para anúncios. Desmarque a opção para voltar ao saldo do perfil. As compras locais podem alterar seu progresso. Os efeitos de partida do menu são suspensos em salas online.
 
 Os inicializadores tentam manter os cinco últimos estados distintos de progresso em `Backups F7`. Abrir um executável diretamente pula essa etapa. As preferências do mod ficam em `PB3-F7.ini`.
 
