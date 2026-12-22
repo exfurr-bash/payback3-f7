@@ -4,6 +4,12 @@
 
 Start **Play with F7.sh**, **Play with graphics.sh**, **Play Realistic.sh** or **Play Realistic+.sh**. All launchers support the same menu. Version 1.3 Beta handles saves natively. F7 supplies the `open_memstream` compatibility fix only for 1.2.1 Beta.
 
+## In-game camera on 1.3 Beta
+
+Pause the game, select **Photo** and click the camera icon. All F7 profiles save a PNG to the `Photos` folder beside the executable. Filenames use UTC timestamps. The share button also saves a local copy. No photos are uploaded.
+
+The image comes from the in-game camera and preserves the exposure setting. The output is 8-bit RGB per channel. HDR is converted to SDR. If the folder is unwritable or the drive is full, check the terminal message, fix the problem and retry without restarting the game.
+
 ## First steps
 
 Press **F7** during local play. Use the mouse or the arrow keys and Enter. Press Esc to close the menu. The first line shows who you control, current and maximum health, time of day and estimated FPS. The second line shows the last action or a hint. Reopen the menu to refresh these readings.

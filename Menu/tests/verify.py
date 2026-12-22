@@ -44,6 +44,10 @@ def verify(folder):
         elif version=='1.3 Beta':
             # Keep the native save implementation registered in wmain.
             assert target(0x422af,7)==0x1e430
+            # Both photo buttons, in SDR and HDR, use one local writer.
+            photo=target(0x5e94e5)
+            assert code['rva']<=photo<data['rva']
+            assert all(target(site)==photo for site in (0x5e9355,0x5e920e,0x5e908e))
         imports="""pc_directions __wrap_arm_call __imp_GetTickCount __imp_GetForegroundWindow
         __imp_GetModuleHandleW __imp_GetProcAddress window pc_enabled pc_modal fn_379bc4 fn_37e9d4
         wnd pc_cursor look_locked __imp_GetKeyState __imp_GetWindowRect __imp_GetCapture

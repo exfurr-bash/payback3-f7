@@ -216,7 +216,12 @@ def link_menu(exe, obj):
 
     # ARM return addresses in x30 match across all supported versions.
     # Check the source and destination of each call before redirecting it.
-    for name,target,returns in HOOKS+[(n,*v) for n,v in COINS.items()]:
+    hooks = HOOKS + [(n,*v) for n,v in COINS.items()]
+    if version == '1.3 Beta':
+        # Save and Share use the same Android buffer bridge. Both stay local.
+        hooks += [('camera_photo', 0x50d70c, [0x50d6e8, 0x50d9f0]),
+                  ('camera_photo', 0x50d380, [0x50d35c, 0x50d690])]
+    for name,target,returns in hooks:
         found = []
         start = secs[1]['pos']
         end_offset = start + secs[1]['raw_size']

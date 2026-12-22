@@ -11,6 +11,7 @@
 !/docs/*.md
 !/Menu/
 !/Menu/*.c
+!/Menu/photo_png.h
 !/Menu/*.py
 !/Menu/*.sh
 !/Menu/tests/

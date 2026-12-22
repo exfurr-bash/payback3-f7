@@ -6,6 +6,12 @@ O F7 começa em inglês. Em uma partida local, acesse **F7 → Language / Idioma
 
 Abra **Jogar com mod.sh**, **Jogar com gráficos.sh**, **Jogar Realista.sh** ou **Jogar Realista+.sh** na pasta da edição desejada. Todas as opções abaixo valem para os quatro inicializadores. A beta 1.3 tem sua própria correção de salvamento. O F7 aplica a correção de `open_memstream` somente na beta 1.2.1.
 
+## Câmera do jogo na beta 1.3
+
+Pause a partida, selecione **Photo** e clique no ícone da câmera. Todos os perfis do F7 salvam um PNG na pasta `Photos` ao lado do executável. O nome de cada arquivo usa a data e hora UTC. O botão de compartilhar também cria uma cópia local. Nenhuma foto é enviada.
+
+A imagem vem da câmera do jogo e mantém o ajuste de exposição. A saída é RGB de 8 bits por canal. O HDR é convertido para SDR. Se faltar espaço ou permissão de gravação, confira a mensagem no terminal, corrija o problema e tente de novo sem reiniciar o jogo.
+
 ## Primeiros passos
 
 Abra **F7** durante uma partida local. Use o mouse ou as setas e Enter. Esc fecha o menu. A primeira linha mostra quem você controla, os pontos de vida ou resistência, a hora do céu e os FPS estimados. A linha seguinte mostra o estado da última ação ou uma dica de uso. As leituras são atualizadas ao abrir o menu.

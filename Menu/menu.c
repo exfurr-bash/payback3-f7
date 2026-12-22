@@ -570,6 +570,9 @@ static W *digitos(W *p,U n,U min) {
     while(i)*p++=d[--i];
     return p;
 }
+#ifdef BETA_13
+#include "photo.c"
+#endif
 static W *relogio(W *p,U m,W divisor){
     p=digitos(p,m/60,2);*p++=divisor;
     return digitos(p,m%60,2);
