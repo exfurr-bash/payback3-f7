@@ -65,6 +65,17 @@ def verify(folder):
         __imp_fflush __imp_fwrite stride_actor drive_actor walk_held sprint_held frames
         fn_3ffce0 fn_2b3344 fn_247d1c fn_2b5790 fn_25dea8 fn_2a3af4 fn_2e9dd4""".split()
         end={k:ext[k] for k in imports}
+        if version=='1.3 Beta':
+            scale=target(0x18228)
+            assert code['rva']<=scale<data['rva']
+            percent=target(0xa8d4,6)
+            assert percent==target(0xb0c5,6) and percent!=ext['scene_percent']
+            assert sec[b'.mvar']['rva']<=percent<sec[b'.mvar']['rva']+sec[b'.mvar']['size']
+            end.update(scale=scale,render_percent=percent)
+            for name in ('native_scale scene_percent orbit_active orbit_yaw orbit_pitch '
+                         'vehicle_look vehicle_returning aim_down aim_active drive_fire '
+                         'motion_reset look_tick pc_camera').split():
+                end[name]=ext[name]
         for label,*sites in [
             ('tornado',0x28e7b1,0x298cf1,0x2fc9b8),('tiro',0x429ea5,0x464b85,0x50f585),
             ('impacto',0x2328fe,0x23ce3e,0x2a0b3e),('batida',0x393932,0x3ce612,0x4322e2),
@@ -92,7 +103,7 @@ def verify(folder):
             corrida=target(layout.sprint[0],7),andar=target(layout.walk[0],6))
         (t/'simbolos').write_text(''.join(f'{k} {0x140000000+v:x}\n' for k,v in end.items()))
         run(['gcc','-O2','-fPIE','-pie',str(base/'tests/harness.c'),'-o',str(t/'teste'),'-lm'],check=True)
-        run([str(t/'teste')],cwd=t,check=True)
+        run([str(t/'teste'),version],cwd=t,check=True)
 if __name__=='__main__':
     if not sys.argv[1:]:
         sys.exit('Provide the game directory for integration tests.')

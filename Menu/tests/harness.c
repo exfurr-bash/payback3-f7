@@ -216,6 +216,7 @@ static void testar(){
  #define PASSO() movimento(0,a,0)
 #include "gameplay.h"
 #include "ux.h"
+#include "view.h"
 int main(int argc,char**argv){
  FILE*f=fopen("simbolos","r");assert(f);
  for(int i=0;i<127 && fscanf(f,"%47s %lx",syms[i].nome,&syms[i].endereco)==2;i++){}
@@ -335,4 +336,5 @@ int main(int argc,char**argv){
  testar_partida(a,modelo,max);
  testar_explosoes(a);
  testar_ux(a,modelo,max,ids);
+ if(argc>1 && !strcmp(argv[1],"1.3 Beta"))test_view();
 }

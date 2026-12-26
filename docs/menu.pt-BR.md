@@ -46,6 +46,7 @@ Cada categoria tem um comando de restauração. Restaurar jogador ou veículo ta
 
 ## Veículo
 
+- **Centralizar câmera do veículo** está disponível em partidas locais na versão 1.3 Beta. Depois que você olha ao redor, a câmera mantém o ângulo escolhido em relação ao veículo nas curvas. A mira continua independente. A câmera não volta mais sozinha após três segundos. Para retomar o acompanhamento normal, use **F7 → Veículo → Centralizar câmera do veículo** ou atribua um atalho em **Atalhos e preferências**.
 - **Reparar ao entrar** restaura a resistência uma vez por troca de veículo. Reparar agora, recuperação gradual, resistência cheia e God mode do veículo continuam disponíveis. A aparência dos danos pode permanecer.
 - Escolha **Aceleração 1,5×, 2× ou 3×** e acelere com W ou seta para cima. O mod amplifica o ganho de velocidade medido entre passos da simulação, com limite por passo e de velocidade. Ele não multiplica a velocidade final. S ou seta para baixo suspendem o ganho extra.
 - **Supervelocidade** funciona segurando Shift com o veículo em movimento. A opção é alternativa aos multiplicadores. A velocidade vertical é preservada. Selecione **Aceleração original** para desativar os dois modos.

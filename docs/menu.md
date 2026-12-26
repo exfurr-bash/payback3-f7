@@ -46,6 +46,7 @@ Each category has a reset command. Resetting player or vehicle settings also dis
 
 ## Vehicles
 
+- **Center vehicle camera** is available in local play on 1.3 Beta. After you look around, the camera keeps your viewing angle relative to the vehicle through turns. Aiming stays independent. The camera no longer recenters after three seconds. Choose **F7 → Vehicle → Center vehicle camera** to resume normal follow, or assign the action under **Shortcuts and preferences**.
 - **Repair on entry** restores vehicle health once per vehicle change. Instant repair, gradual repair, full health and vehicle god mode remain available. Visible damage may persist.
 - Choose **1.5×, 2× or 3× acceleration** and press W or Up. The mod multiplies the speed gained between simulation steps, with a cap per step and a top speed limit. It does not multiply top speed. S or Down suspends the extra acceleration.
 - **Super speed** activates while you hold Shift in a moving vehicle. It replaces the acceleration multiplier and preserves vertical velocity. Choose **Stock acceleration** to disable both options.

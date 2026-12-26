@@ -13,6 +13,12 @@ Para usar o perfil **Realista**, abra **Jogar Realista.sh** na pasta da versão 
 
 O limite real de filtragem depende da GPU, dos materiais e das opções de compatibilidade do porte. Os perfis preservam as opções de filtragem reduzida e desativada.
 
+## Resolução manual na versão 1.3 Beta
+
+Em qualquer perfil F7, abra **Options → Graphics**, coloque **Automatic** em **No** e **DRS** em **Off** e ajuste **Resolution (%)**. Valores de 25% a 99% fixam a escala da cena nos dois modos do F10. Com 75%, uma janela de 1280 × 720 renderiza a cena 3D em 960 × 540. A janela e a interface mantêm o tamanho original.
+
+Volte o controle para **100%** para que o **F10** volte a alternar entre escala nativa e adaptativa. Com o DRS ligado, o modo nativo segue a escala solicitada pelo jogo e o adaptativo usa o tempo disponível para renderizar cada quadro no PC. Confira a porcentagem aplicada em `scene=` nas amostras de desempenho do arquivo `Payback3.log`.
+
 ## Perfil Realista
 
 O perfil suaviza o brilho intenso de faróis e do céu na saída SDR, ajusta a saturação conforme a luminosidade e dá mais profundidade à atmosfera. O reflexo da luz direta varia com o ângulo da câmera e a rugosidade do material. O TAA e a suavização de sombras usam a configuração do Equilibrado.

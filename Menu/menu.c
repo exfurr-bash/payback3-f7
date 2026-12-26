@@ -177,6 +177,9 @@ static const Opcao opcoes[]={
     {215,L"Person added to escort",L"Pessoa adicionada à escolta"},
     {216,L"Vehicle added to escort",L"Veículo adicionado à escolta"},
     {104,L"Try to flip the vehicle upright",L"Tentar desvirar o veículo"},
+#ifdef BETA_13
+    {105,L"Center vehicle camera",L"Centralizar câmera do veículo"},
+#endif
     {217,L"Vehicle is already upright",L"O veículo já está em pé"},
     {218,L"Stop the vehicle before flipping it",L"Pare o veículo para desvirar"},
     {219,L"Turning the vehicle upright…",L"Reposicionando sobre as rodas…"},
@@ -340,6 +343,9 @@ static Q pessoa_a_pe;
 #include "coins.c"
 #include "inventory.c"
 #include "recovery.c"
+#ifdef BETA_13
+#include "view.c"
+#endif
 static void tratar(Q ator,U t,U agora,U flags){
     int hp=VIDA(ator);
     if(TROCAR(limpar_arsenal,0) || !(flags&CONSERVAR))zerar_reservas();
@@ -392,6 +398,9 @@ static void tratar(Q ator,U t,U agora,U flags){
         if(oficina)notificar(208);
     }
     if(t==PE)inventario(ator,agora,flags,id);
+#ifdef BETA_13
+    if(t==CARRO && id==105)center_view(ator,agora);
+#endif
     if(TROCAR(cancelar_giro,0))resgate=0;
     if(t==CARRO && id!=FREIO && (id==104 || resgate)){
         desvirar(ator,agora,id==104);
@@ -419,7 +428,11 @@ void mod_comandos(U jogador,Q ator,unsigned char *entrada){
     // The port's window retains control of the real keyboard state.
     mod_andar=(flags&ANDAR)?1:walk_held;
     mod_correr=(flags&ANDAR)?0:(flags&CORRER)?1:sprint_held;
+#ifdef BETA_13
+    driving_input(jogador,ator,entrada,local);
+#else
     pc_directions(jogador,ator,entrada);
+#endif
     if(!local)return;
     rede(REDE>=2);
     if(LER(em_rede)||pc_modal)return;
@@ -475,10 +488,15 @@ static void selecionar(U id){
         }
         registrar("Terminal",id);return;
     }
+#ifdef BETA_13
+    int center_camera=id==105;
+#else
+    int center_camera=0;
+#endif
     if(id==90 || id==91 || id==50 || id==53 || id==55 || id==80 ||
-        id==101 || id==102 || id==104 || (id>=120 && id<=130)){
+        id==101 || id==102 || id==104 || center_camera || (id>=120 && id<=130)){
         U t=tipo(LER(situacao),agora);
-        if(!t || ((id==55||id==91||id==104)&&t!=CARRO) ||
+        if(!t || ((id==55||id==91||id==104||center_camera)&&t!=CARRO) ||
            ((id==50||id==53||id==80||id>=120)&&t!=PE)){
             notificar(200);registrar(TR("No suitable player control","Sem controle apropriado"),id);return;
         }
@@ -666,6 +684,9 @@ static void menu(Handle h) {
         FECHAR(TR(L"&Equip a weapon",L"&Equipar uma arma"));
         ABRIR();
         OP(55,car);OP(104,car);OP(94,MARCA(a&OFICINA_ENTRADA));
+#ifdef BETA_13
+        OP(105,car);
+#endif
         OP(84,MARCA(a&BLINDADO));OP(56,MARCA(a&CARRO));OP(57,MARCA(a&OFICINA));
         SEPARAR(sub);CAB(TR(L"Choose an acceleration mode",L"Escolha um modo de aceleração"));
         OP(97,MARCA(!(a&(TURBO|MOTOR))));

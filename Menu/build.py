@@ -230,6 +230,18 @@ def link_menu(exe, obj):
     if version == '1.2.1 Beta':
         redirect(0x3d952,bytes.fromhex('4c8d05'),'imports','memstream_import')
     elif version == '1.3 Beta':
+        # slow_call has the PC scale in xmm0 and the game's request in xmm7.
+        # Keep the existing ARM call, texture sizing and change detection.
+        start, size = 0x18225, 17
+        pos = secs[1]['pos'] + start - secs[1]['rva']
+        require(sha256(exe[pos:pos+size]).hexdigest() ==
+                '77c7e60fb0201e91d626fbd81fc1e304030b82a5b98d62f1b99076dd5ba86493',
+                tr('Unexpected scene scale selector', 'Seletor de escala de cena inesperado'))
+        call = bytes.fromhex('0f 28 cf e8') + pack('<i', locations['f7_scale']-start-8)
+        b[pos:pos+size] = (call + bytes.fromhex('0f 28 f0')).ljust(size, b'\x90')
+        # Report the rendered percentage without feeding it back to the governor.
+        for site in (0xa8d4, 0xb0c5):
+            redirect(site, b'\x8b\x15', 'scene_percent', 'f7_render_percent')
         # Extend only the startup attribution. Preserve the port's other strings.
         rdata = next(s for s in secs[1:] if s['name'] == b'.rdata')
         label = 'Ported by HalkPorts.games\0'.encode('utf-16le')

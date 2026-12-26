@@ -13,6 +13,12 @@ Start **Play Realistic.sh** for the Realistic profile. **Play with graphics.sh**
 
 Actual filtering depends on your GPU, materials and compatibility settings. All profiles respect the options to reduce or disable filtering.
 
+## Manual resolution on 1.3 Beta
+
+In any F7 profile, open **Options → Graphics**, set **Automatic** to **No** and **DRS** to **Off**, then adjust **Resolution (%)**. Values from 25% to 99% fix the scene scale in both F10 modes. At 75%, a 1280 × 720 window renders the 3D scene at 960 × 540. The window and interface keep their original size.
+
+Set the slider back to **100%** to let **F10** choose native or adaptive scaling again. With DRS enabled, native mode follows the game's requested scale and adaptive mode uses the PC frame budget. Check `scene=` in the frame samples in `Payback3.log` for the applied percentage.
+
 ## Realistic
 
 Realistic softens bright highlights from headlights and the sky in SDR output, adjusts saturation based on brightness and increases atmospheric depth. Direct light reflections vary with camera angle and surface roughness. Temporal anti-aliasing (TAA) and shadow smoothing use the Balanced settings.
