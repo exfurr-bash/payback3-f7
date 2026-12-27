@@ -278,6 +278,15 @@ def link_menu(exe, obj):
     redirect(layout.directions,b'\xe8','pc_directions','mod_comandos')
     # RIP-relative reads inside pc_directions. The keyboard and the rest
     # of the game continue to use the original input symbols.
+    if version == '1.4 Beta':
+        # Merge controller directions only in the local PC input routine.
+        redirect(0x32db1, b'\x8b\x3d', 'key_mask', 'mod_keys')
+        # Refine the eight-way heading before the port applies turn smoothing.
+        site = 0x34e6d
+        pos = secs[1]['pos'] + site - secs[1]['rva']
+        require(b[pos:pos+7] == bytes.fromhex('8d 94 03 00 2d 00 00'),
+                tr('Unexpected heading calculation', 'Cálculo de direção inesperado'))
+        b[pos:pos+7] = b'\xe8' + pack('<i', locations['pad_heading']-site-5) + b'\x90\x90'
     walk, sprint = layout.walk, layout.sprint
     for addresses,before,after in ((walk,'walk_held','mod_andar'),(sprint,'sprint_held','mod_correr')):
         for rva in addresses:

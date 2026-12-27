@@ -40,6 +40,10 @@ def verify(folder):
         def target(rva,size=5):
             i=sec[b'.text']['pos']+rva-sec[b'.text']['rva']
             return rva+size+unpack_from('<i',b,i+size-4)[0]
+        if v14:
+            assert code['rva']<=target(0x34e6d)<data['rva']
+            assert sec[b'.mvar']['rva']<=target(0x32db1,6)<sec[b'.mvar']['rva']+sec[b'.mvar']['size']
+            assert b'XInputGetState\0' in b[data['pos']:data['pos']+data['size']]
         if version=='1.2.1 Beta':
             assert code['rva']<=target(0x3d952,7)<data['rva']
         elif version in m.VIEW_LAYOUTS:

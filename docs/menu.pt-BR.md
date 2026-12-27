@@ -6,6 +6,46 @@ O F7 começa em inglês. Em uma partida local, acesse **F7 → Language / Idioma
 
 Abra **Jogar com mod.sh**, **Jogar com gráficos.sh**, **Jogar Realista.sh** ou **Jogar Realista+.sh** na pasta da edição desejada. Todas as opções abaixo valem para os quatro inicializadores. As betas 1.3 e 1.4 já incluem a correção de salvamento. O F7 aplica a correção de `open_memstream` somente na beta 1.2.1.
 
+## Controle na beta 1.4
+
+Os cinco executáveis do F7 usam automaticamente o primeiro controle XInput conectado. Controles compatíveis com Xbox 360 funcionam pelo Wine. Comece com os analógicos centralizados e os gatilhos soltos. É possível alternar entre controle, teclado e mouse durante a partida. Se o controle desconectar ou o jogo perder o foco, o F7 solta os comandos do controle. Deixe os analógicos voltarem ao centro e solte os botões e gatilhos antes de continuar.
+
+Toque em **Back / View** para abrir o F7. Entre em **Controle** para conferir a conexão, escolher a sensibilidade da câmera, inverter o eixo vertical ou restaurar os ajustes. Para usar combinações, segure Back antes de pressionar o segundo botão.
+
+| Comando | A pé | No veículo |
+| --- | --- | --- |
+| Analógico esquerdo | Mover em qualquer direção. Incline pouco para andar devagar. | Virar. Em aeronaves, empurre para cima ou para baixo para subir ou descer. |
+| Analógico direito | Olhar ao redor | Girar a câmera ao redor do veículo |
+| LT / RT | Mirar / disparar | Frear ou dar ré / acelerar. Segure os dois para fazer burnout. |
+| LB / RB | Arma anterior / próxima | Mirar / disparar |
+| A | Pular | Freio de mão ou derrapagem |
+| B | Entrar como passageiro | Ação especial do veículo |
+| X / Y | Interagir / entrar | Interagir / sair ou reaparecer na corrida |
+| Clique no analógico esquerdo | Correr | Turbo, se ativado no F7 |
+| Clique no analógico direito | Ação especial | Centralizar a câmera na partida local |
+| Direcional esquerdo / direito | Arma anterior / próxima | Arma anterior / próxima |
+| Direcional para cima / baixo | Recrutar / dispensar | Buzinar / trocar de assento |
+| Start / Menu | Pausar | Pausar |
+
+**Menus e mapa.** Navegue pelo direcional ou analógico esquerdo, confirme com A e volte com B. No F7, direita e esquerda abrem e fecham submenus. Nos menus do jogo, mova o ponteiro com o analógico direito e clique com RT ou X. No mapa, segure RT para arrastar, use LB / RB para afastar ou aproximar, LT para apagar a rota e Y para inspecionar um ponto. **Back + Start** alterna o cursor livre do porte. Nesse modo, A clica e X confirma. Repita a combinação para voltar a controlar a câmera.
+
+**Comandos extras.** Segure Back e pressione LB para ir à próxima estação, RB para a próxima música, clique no analógico esquerdo para ligar ou desligar o rádio ou no direito para o modo Vigilante. Back + LT troca de assento e Back + RT usa a ação especial. Back + direcional para cima, direita, baixo e esquerda aciona os comandos 3 a 6. Back + A, B, X e Y aciona os comandos 7, 8, 9 e 0. As opções disponíveis dependem do veículo.
+
+**Ajuste fino.** Para personalizar os valores abaixo, feche o jogo e edite a seção `[Gamepad]` do `PB3-F7.ini`. Preserve as outras seções. A sensibilidade e a inversão escolhidas no F7 ficam nesse mesmo arquivo. As zonas mortas aceitam valores de 0 a 30000. Aumente o valor se o analógico se mover sozinho. O limiar dos gatilhos aceita 0 a 240. As duas velocidades aceitam 50 a 5000. Use `Enabled=0` para desligar a integração na próxima abertura.
+
+```ini
+[Gamepad]
+Enabled=1
+LeftDeadzone=7849
+RightDeadzone=8689
+TriggerThreshold=30
+LookSpeed=960
+CursorSpeed=1050
+InvertY=0
+```
+
+Para o diagnóstico, rode `./"Jogar com mod.sh" --debug` na pasta do jogo e procure `[PB3] XInput`. Se cada toque gerar duas ações, desative outros mapeamentos de controle para teclado nesse jogo. Os avisos na tela ainda mostram as teclas do porte para PC. Para digitar texto, use o teclado.
+
 ## Câmera do jogo nas betas 1.3 e 1.4
 
 Pause a partida, selecione **Photo** e clique no ícone da câmera. Todos os perfis do F7 salvam um PNG na pasta `Photos` ao lado do executável. O nome de cada arquivo usa a data e hora UTC. O botão de compartilhar também cria uma cópia local. Nenhuma foto é enviada.

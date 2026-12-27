@@ -34,6 +34,8 @@ Extraia o pacote completo da 1.4 em uma pasta separada. Guarde a instalação an
 
 O F7 preserva a leitura do mouse entre quadros, os novos controles de direção e os seis shaders de nuvens da 1.4. A escala manual da cena, o controle da câmera dos veículos e as fotos locais em PNG funcionam nas versões 1.3 e 1.4. Ambas usam o salvamento nativo do porte. Só a 1.2.1 precisa da correção de fluxo de memória incluída no mod.
 
+**O suporte a controle na 1.4** funciona nos cinco executáveis do F7 com um controle XInput. Toque em **Back / View** para abrir o F7 e entre em **Controle** para ajustar a sensibilidade e a inversão. Veja os [comandos e as zonas mortas](docs/menu.pt-BR.md#controle-na-beta-14).
+
 ## Como jogar
 
 Execute um inicializador por vez. Acrescente `--debug` para registrar o diagnóstico no terminal e em arquivo.

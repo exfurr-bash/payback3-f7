@@ -4,6 +4,46 @@
 
 Start **Play with F7.sh**, **Play with graphics.sh**, **Play Realistic.sh** or **Play Realistic+.sh**. All launchers support the same menu. Versions 1.3 and 1.4 Beta handle saves natively. F7 supplies the `open_memstream` compatibility fix only for 1.2.1 Beta.
 
+## Gamepad on 1.4 Beta
+
+All five F7 executables automatically use the first connected XInput controller. Xbox 360 compatible pads work through Wine. Start with the sticks centered and the triggers released. You can switch between the controller, keyboard and mouse during play. On a disconnect or focus change, F7 releases the controller inputs. Let the sticks and buttons return to neutral before resuming.
+
+Tap **Back / View** to open F7. Choose **Gamepad** to check the connection, choose a camera sensitivity, invert vertical look or reset the gamepad settings. Hold Back for combinations. Press it before the second button.
+
+| Control | On foot | Vehicle |
+| --- | --- | --- |
+| Left stick | Move in any direction. Tilt partway to move slowly. | Steer. Push up or down to climb or descend in aircraft. |
+| Right stick | Look around | Orbit the vehicle |
+| LT / RT | Aim / fire | Brake or reverse / accelerate. Hold both for a burnout. |
+| LB / RB | Previous / next weapon | Aim / fire |
+| A | Jump | Handbrake or drift |
+| B | Ride as passenger | Vehicle special |
+| X / Y | Interact / enter | Interact / exit or respawn in a race |
+| Left stick click | Sprint | Turbo when enabled in F7 |
+| Right stick click | Special action | Recenter the camera in local play |
+| D-pad left / right | Previous / next weapon | Previous / next weapon |
+| D-pad up / down | Recruit / dismiss | Horn / switch seats |
+| Start / Menu | Pause | Pause |
+
+**Menus and map.** Use the D-pad or left stick to navigate, A to confirm and B to go back. In F7, right and left open and close submenus. In the game's menus, move the pointer with the right stick and click with RT or X. On the map, hold RT to drag, use LB / RB to zoom out / in, LT to clear the route and Y to inspect a location. **Back + Start** toggles the port's free pointer. In this mode A clicks and X confirms. Toggle it off to resume camera control.
+
+**Extra controls.** Hold Back and press LB for the next station, RB for the next song, left stick click to toggle the radio or right stick click for Vigilante. Back + LT switches seats and Back + RT uses the special action. Back + D-pad up, right, down and left sends vehicle actions 3 through 6. Back + A, B, X and Y sends actions 7, 8, 9 and 0. Availability depends on the vehicle.
+
+**Fine tuning.** To customize the defaults below, close the game and edit the `[Gamepad]` section of `PB3-F7.ini`. Keep the other sections intact. The sensitivity presets and inversion in F7 update the same file. Dead zones use raw stick units from 0 to 30000. A higher value filters more drift. The trigger threshold accepts 0 to 240. Both speed values accept 50 to 5000. Set `Enabled=0` to disable the integration on the next launch.
+
+```ini
+[Gamepad]
+Enabled=1
+LeftDeadzone=7849
+RightDeadzone=8689
+TriggerThreshold=30
+LookSpeed=960
+CursorSpeed=1050
+InvertY=0
+```
+
+For diagnostics, launch `./"Play with F7.sh" --debug` from the game folder and look for `[PB3] XInput`. If each button acts twice, turn off other controller-to-keyboard mappings for this game. The on-screen key names come from the PC port. Text entry still uses the keyboard.
+
 ## In-game camera on 1.3 and 1.4 Beta
 
 Pause the game, select **Photo** and click the camera icon. All F7 profiles save a PNG to the `Photos` folder beside the executable. Filenames use UTC timestamps. The share button also saves a local copy. No photos are uploaded.

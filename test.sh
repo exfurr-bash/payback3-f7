@@ -3,6 +3,8 @@ set -eu
 root=$(cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
+gcc -std=gnu11 -Wall -Wextra -Werror "$root/Menu/tests/gamepad.c" -o "$tmp/gamepad" -lm
+"$tmp/gamepad"
 gcc -std=gnu11 -Wall -Wextra -Werror -pthread "$root/Menu/tests/memstream.c" -o "$tmp/memstream"
 "$tmp/memstream"
 gcc -std=gnu11 -Wall -Wextra -Werror "$root/Menu/tests/photo_png.c" -o "$tmp/photo"

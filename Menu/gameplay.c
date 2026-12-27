@@ -103,7 +103,13 @@ static void movimento_local(Q a,U t,U agora,U flags){
     if(nivel){
         // Amplify only the gain from the latest physics step. Never multiply
         // total speed each frame or apply a boost while braking.
+#ifdef BETA_14
+        U forward=LER(frente_pressionada),reverse=LER(re_pressionada);
+        forward|=mod_keys&64u;reverse|=mod_keys&128u;
+        if(!forward||reverse){
+#else
         if(!LER(frente_pressionada)||LER(re_pressionada)){
+#endif
             PUBLICAR(estado_motor,1);return;
         }
         if(anterior<0 || v<=anterior || v<0.12f){PUBLICAR(estado_motor,2);return;}

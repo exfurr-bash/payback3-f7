@@ -32,6 +32,8 @@ Extract the full 1.4 package into its own folder. Keep your previous installatio
 
 F7 preserves the 1.4 mouse input between frames, the new driving controls and all six cloud shaders. Manual scene scaling, vehicle camera controls and local PNG photos work on both 1.3 and 1.4. Both use the port's native saves. Only 1.2.1 needs the bundled memory stream fix.
 
+**Gamepad support in 1.4** works across all five F7 executables with one XInput controller. Tap **Back / View** to open F7 and choose **Gamepad** for sensitivity and inversion. See the [controls and dead zones](docs/menu.md#gamepad-on-14-beta).
+
 ## Play
 
 Run one launcher at a time. Add `--debug` to see diagnostic output in the terminal and save it to a log.

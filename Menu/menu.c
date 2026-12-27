@@ -341,6 +341,12 @@ static U sessao_local,sequencia,vida_a_pe;
 static Q pessoa_a_pe;
 #define CONTAR(x) __atomic_fetch_add(&(x),1,__ATOMIC_RELAXED)
 #include "escort.c"
+#ifdef BETA_14
+#include "gamepad.c"
+#include "gamepad_motion.c"
+static PadSettings pad_cfg;
+static U pad_slot,pad_timer;
+#endif
 #include "gameplay.c"
 #include "coins.c"
 #include "inventory.c"
@@ -431,7 +437,16 @@ void mod_comandos(U jogador,Q ator,unsigned char *entrada){
     mod_andar=(flags&ANDAR)?1:walk_held;
     mod_correr=(flags&ANDAR)?0:(flags&CORRER)?1:sprint_held;
 #ifdef MODERN_PORT
+#ifdef BETA_14
+    U keys=key_mask;
+    Q motion=local?LER(pad_axes):0;
+    mod_keys=keys|pad_mask(motion);
+    pad_offset=pad_angle(motion,keys);
+#endif
     driving_input(jogador,ator,entrada,local);
+#ifdef BETA_14
+    if(motion)pad_analog(motion,ator,keys);
+#endif
 #else
     pc_directions(jogador,ator,entrada);
 #endif
@@ -466,6 +481,24 @@ static void selecionar(U id){
         PUBLICAR(falha_ini,!escrever("F7","Language",LER(portuguese)));
         return;
     }
+#ifdef BETA_14
+    if(id>=220 && id<=225 && !escolher_tecla){
+        static const U speeds[]={540,960,1500,2200};
+        if(id<224)pad_cfg.speed=speeds[id-220];
+        else if(id==224)pad_cfg.invert^=1;
+        else {pad_cfg.dead=7849;pad_cfg.right_dead=8689;pad_cfg.threshold=30;
+              pad_cfg.speed=960;pad_cfg.pointer=1050;pad_cfg.invert=0;}
+        int ok=escrever("Gamepad","LookSpeed",pad_cfg.speed);
+        ok&=escrever("Gamepad","InvertY",pad_cfg.invert);
+        if(id==225){
+            ok&=escrever("Gamepad","LeftDeadzone",pad_cfg.dead);
+            ok&=escrever("Gamepad","RightDeadzone",pad_cfg.right_dead);
+            ok&=escrever("Gamepad","TriggerThreshold",pad_cfg.threshold);
+            ok&=escrever("Gamepad","CursorSpeed",pad_cfg.pointer);
+        }
+        PUBLICAR(falha_ini,!ok);return;
+    }
+#endif
     if(id>=INICIO_TECLAS && id<INICIO_TECLAS+NATALHOS){
         escolher_tecla=id-INICIO_TECLAS+1;return;
     }
@@ -734,6 +767,29 @@ static void menu(Handle h) {
             SEPARAR(sub);OP(143,0);SEPARAR(sub);
             OP(145,MARCA(LER(manter_aberto)));CAB(TR(L"Preferences saved automatically",L"Preferências salvas automaticamente"));
             FECHAR(TR(L"&Shortcuts and preferences",L"Atalhos e &preferências"));
+#ifdef BETA_14
+            if(pad_timer){
+                ABRIR();
+                CAB(pad_slot?TR(L"XInput connected",L"Controle XInput conectado"):
+                             TR(L"Waiting for XInput controller",L"Aguardando controle XInput"));
+                CAB(TR(L"Back   •   F7        Start   •   Pause",L"Back   •   F7        Start   •   Pausa"));
+                CAB(TR(L"A   •   Jump / drift        Y   •   Enter / exit",L"A   •   Pular / derrapar        Y   •   Entrar / sair"));
+                CAB(TR(L"X   •   Interact        B   •   Passenger / special",L"X   •   Interagir        B   •   Passageiro / especial"));
+                CAB(TR(L"LT / RT   •   Aim / fire or brake / accelerate",L"LT / RT   •   Mirar / atirar ou frear / acelerar"));
+                CAB(TR(L"LB / RB   •   Weapons or aim / fire in vehicle",L"LB / RB   •   Armas ou mirar / atirar no veículo"));
+                CAB(TR(L"Back + Start   •   Free cursor        RT   •   Click",L"Back + Start   •   Cursor livre        RT   •   Clique"));
+                SEPARAR(sub);
+                CAB(TR(L"Right stick sensitivity",L"Sensibilidade do analógico direito"));
+                ITEM(sub,MARCA(pad_cfg.speed==540),220,TR(L"Low",L"Baixa"));
+                ITEM(sub,MARCA(pad_cfg.speed==960),221,TR(L"Normal",L"Normal"));
+                ITEM(sub,MARCA(pad_cfg.speed==1500),222,TR(L"High",L"Alta"));
+                ITEM(sub,MARCA(pad_cfg.speed==2200),223,TR(L"Very high",L"Muito alta"));
+                ITEM(sub,MARCA(pad_cfg.invert),224,TR(L"Invert vertical look",L"Inverter câmera vertical"));
+                SEPARAR(sub);
+                ITEM(sub,0,225,TR(L"Reset gamepad settings",L"Restaurar ajustes do controle"));
+                FECHAR(TR(L"Gamepad",L"Controle"));
+            }
+#endif
         }
         ABRIR();
         p=palavra(linha,TR(L"Boosts ",L"Impulsos "));p=digitos(p,LER(impulsos),1);p=palavra(p,TR(L"   •   Accelerations ",L"   •   Acelerações "));
@@ -786,7 +842,13 @@ fim:
     if (sub) destruir(sub);
     if (!ok) aviso(h,lib);
 }
+#ifdef BETA_14
+#include "gamepad_win.c"
+#endif
 Q eventos_janela(Handle h,U msg,Q tecla,Q info) {
+#ifdef BETA_14
+    if(h && h==window && pad_window(h,msg,tecla))return 0;
+#endif
     if(msg==1 || (msg==0x100 && h==window)) iniciar();
     if(msg==0x10 && h==window && LER(pronto)) registrar(TR("Close requested","Fechamento solicitado"),0);
     if(h==window && h && (msg==8 || msg==0x1c || msg==0x10)){
