@@ -17,6 +17,8 @@ BUILDS = {
         '1.2.1 Beta',
     '8eebf3117f90c99d9815f168c63110e3a30ba596d663399555a2eaef40ac3d80':
         '1.3 Beta',
+    '9a77e9c9c6878435b4721299a92fb10caaa562afce2c6c0ef08e4fea05f2c362':
+        '1.4 Beta',
 }
 LIB = '17e571656d1f77fe43420866f4258c3ba33bc453cdf74734c7e92627ca841774'
 OUTPUT_NAME = 'Payback 3 - Menu.exe'
@@ -43,6 +45,22 @@ LAYOUTS = {
     '1.3 Beta': Layout('menu-1.3.obj', 0x3e440, 0xb57c0, (0x3305db, 0x330894),
                        0x42915, 0x2c1634, (0x32a1f, 0x33aa8, 0x33b80),
                        (0x32a2e, 0x32a7a, 0x32a92, 0x33ac2, 0x33b8e)),
+    # The 1.4 linker moved body_3ffce0 before the weather routines.
+    '1.4 Beta': Layout('menu-1.4.obj', -0xb9db80, 0x11f800, (0x33523b, 0x3354f4),
+                       0x470db, 0x2c6289, (0x33d11, 0x34df3, 0x34ec8),
+                       (0x33d22, 0x33d6c, 0x33d84, 0x34e08, 0x34ed8)),
+}
+
+class ViewLayout(NamedTuple):
+    selector: int
+    signature: str
+    reports: tuple
+
+VIEW_LAYOUTS = {
+    '1.3 Beta': ViewLayout(0x18225, '77c7e60fb0201e91d626fbd81fc1e304030b82a5b98d62f1b99076dd5ba86493',
+                           (0xa8d4, 0xb0c5)),
+    '1.4 Beta': ViewLayout(0x19fa5, 'd292c3957587de9ddc87d2e613ba564dcdf745a7dd1576a1566a51a0b01048bd',
+                           (0xb5bc, 0xbe30)),
 }
 
 # The weather routines moved together relative to their original RVAs.
@@ -65,7 +83,7 @@ HOOKS = [
     ('tornado_clima',0x65896c,[0x80109c]),
 ]
 # Only reads from the local game UI, interruption timer and spending logic.
-# Offsets are relative to the translated function symbols in all three builds.
+# Offsets are relative to the translated function symbols.
 # Each pair describes the source and destination of a single MOVZX byte load.
 COIN_READS = [
     ('fn_290838', 0x317, 'rax_edx'),       # HUD
@@ -91,6 +109,12 @@ COIN_READS = [
     ('body_28b498', 0xdde7, 'rax_edx'),
     ('body_28b498', 0x157a8, 'rax_edx'),
 ]
+
+def coin_reads(version):
+    for name, offset, registers in COIN_READS:
+        if version == '1.4 Beta' and name == 'body_30bc5c' and offset == 0x74d:
+            offset = 0x771
+        yield name, offset, registers
 
 def coin_load(registers):
     """Encode MOVZX r32, byte ptr [base + offset] for site verification."""
@@ -229,18 +253,18 @@ def link_menu(exe, obj):
     redirect(layout.window,b'\x48\x8d\x05','wnd','eventos_janela')
     if version == '1.2.1 Beta':
         redirect(0x3d952,bytes.fromhex('4c8d05'),'imports','memstream_import')
-    elif version == '1.3 Beta':
+    elif version in VIEW_LAYOUTS:
         # slow_call has the PC scale in xmm0 and the game's request in xmm7.
         # Keep the existing ARM call, texture sizing and change detection.
-        start, size = 0x18225, 17
+        view = VIEW_LAYOUTS[version]
+        start, size = view.selector, 17
         pos = secs[1]['pos'] + start - secs[1]['rva']
-        require(sha256(exe[pos:pos+size]).hexdigest() ==
-                '77c7e60fb0201e91d626fbd81fc1e304030b82a5b98d62f1b99076dd5ba86493',
+        require(sha256(exe[pos:pos+size]).hexdigest() == view.signature,
                 tr('Unexpected scene scale selector', 'Seletor de escala de cena inesperado'))
         call = bytes.fromhex('0f 28 cf e8') + pack('<i', locations['f7_scale']-start-8)
         b[pos:pos+size] = (call + bytes.fromhex('0f 28 f0')).ljust(size, b'\x90')
         # Report the rendered percentage without feeding it back to the governor.
-        for site in (0xa8d4, 0xb0c5):
+        for site in view.reports:
             redirect(site, b'\x8b\x15', 'scene_percent', 'f7_render_percent')
         # Extend only the startup attribution. Preserve the port's other strings.
         rdata = next(s for s in secs[1:] if s['name'] == b'.rdata')
@@ -270,7 +294,7 @@ def link_menu(exe, obj):
     # ARM return addresses in x30 match across all supported versions.
     # Check the source and destination of each call before redirecting it.
     hooks = HOOKS.copy()
-    if version == '1.3 Beta':
+    if version in VIEW_LAYOUTS:
         # Save and Share use the same Android buffer bridge. Both stay local.
         hooks += [('camera_photo', 0x50d70c, [0x50d6e8, 0x50d9f0]),
                   ('camera_photo', 0x50d380, [0x50d35c, 0x50d690])]
@@ -297,7 +321,7 @@ def link_menu(exe, obj):
         require(sorted(found)==sorted(returns), tr(f'Unexpected calls in {name} {target:#x} {list(map(hex,found))}', f'Chamadas inesperadas em {name} {target:#x} {list(map(hex,found))}'))
     # Keep the original balance, profile serialization and Android callbacks.
     # Each leaf reader replaces exactly one load and returns in the same register.
-    for symbol, offset, registers in COIN_READS:
+    for symbol, offset, registers in coin_reads(version):
         rva = ext[symbol] + offset
         pos = secs[1]['pos'] + rva - secs[1]['rva']
         expected = coin_load(registers)

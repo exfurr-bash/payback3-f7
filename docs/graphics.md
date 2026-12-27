@@ -13,7 +13,11 @@ Start **Play Realistic.sh** for the Realistic profile. **Play with graphics.sh**
 
 Actual filtering depends on your GPU, materials and compatibility settings. All profiles respect the options to reduce or disable filtering.
 
-## Manual resolution on 1.3 Beta
+## Graphics on 1.4 Beta
+
+The generator identifies 59 shaders and adjusts 26 per profile. It preserves the port's six cloud shaders, terrain blending and exposure checks. The temporal filter retains the 1.4 checks for invalid colors and samples outside the previous frame.
+
+## Manual resolution on 1.3 and 1.4 Beta
 
 In any F7 profile, open **Options → Graphics**, set **Automatic** to **No** and **DRS** to **Off**, then adjust **Resolution (%)**. Values from 25% to 99% fix the scene scale in both F10 modes. At 75%, a 1280 × 720 window renders the 3D scene at 960 × 540. The window and interface keep their original size.
 

@@ -232,6 +232,11 @@ int main(int argc,char**argv){
  }
  fclose(f);
  stub("pc_directions",comandos);stub("__wrap_arm_call",arm);
+ int v14=argc>1 && !strcmp(argv[1],"1.4 Beta");
+ if(v14){
+  stub("__imp_AcquireSRWLockExclusive",mouse_acquire);
+  stub("__imp_ReleaseSRWLockExclusive",mouse_release);
+ }
  stub("__imp_GetTickCount",relogio);stub("__imp_GetForegroundWindow",frente);
  stub("__imp_GetModuleHandleW",handle);
  stub("__imp_GetProcAddress",proc);stub("__imp___acrt_iob_func",arquivo);
@@ -336,5 +341,5 @@ int main(int argc,char**argv){
  testar_partida(a,modelo,max);
  testar_explosoes(a);
  testar_ux(a,modelo,max,ids);
- if(argc>1 && !strcmp(argv[1],"1.3 Beta"))test_view();
+ if(v14 || (argc>1 && !strcmp(argv[1],"1.3 Beta")))test_view(v14);
 }

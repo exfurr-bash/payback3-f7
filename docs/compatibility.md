@@ -2,7 +2,7 @@
 
 **English** · [Português (Brasil)](compatibility.pt-BR.md) · [Installation](../README.md)
 
-Version 1.3 Beta includes a native fix. This standalone tool is for 1.2.1 Beta only.
+Versions 1.3 and 1.4 Beta include a native fix. This standalone tool is for 1.2.1 Beta only.
 
 F7 already includes the `open_memstream` implementation. Use the standalone tool to test the fix without the menu. Close the game and back up `game-data` before testing.
 

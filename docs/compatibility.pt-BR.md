@@ -2,7 +2,7 @@
 
 [English](compatibility.md) · **Português (Brasil)**
 
-A beta 1.3 já corrige o salvamento. Use esta ferramenta somente na beta 1.2.1.
+As betas 1.3 e 1.4 já corrigem o salvamento. Use esta ferramenta somente na beta 1.2.1.
 
 A implementação de `open_memstream` já faz parte do F7. Use a ferramenta independente somente para testar a correção sem o menu. Feche o jogo e faça uma cópia de segurança de `game-data` antes de testar.
 

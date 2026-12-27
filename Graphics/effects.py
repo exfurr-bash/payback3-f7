@@ -68,8 +68,10 @@ def taa(t, q):
     t = replace_once(t, target, lines+"""
 %gfx_ajuste = OpVectorTimesScalar %v3float %gfx_soma3 %gfx_espacial
 %gfx_limpo = OpFAdd %v3float %202 %gfx_ajuste""")
-    t = replace_once(t, '%272 = OpExtInst %float %1 FMax %270 %float_0_180000007',
-                   '%272 = OpExtInst %float %1 FMax %270 %gfx_piso')
+    # 1.4 renumbers the weight after checking reprojection and exposure.
+    # Change only the lower bound. Keep the port's rejection branches.
+    floor = find_once(t, r'^(%\d+ = OpExtInst %float %1 FMax %\d+ )%float_0_180000007$')
+    t = replace_once(t, floor[0], floor[1]+'%gfx_piso')
     # Reuse the reprojected, clamped history. Give the current frame
     # more weight when colors diverge, keeping history rejection intact.
     # 1.3 updated temporal history rejection. Use its own history and

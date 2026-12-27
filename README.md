@@ -15,7 +15,7 @@ This independent mod targets the Windows x64 port of Payback 3. **You need your 
 3. From the repository root, set `GAME` to the folder containing `Payback 3.exe`, `libpayback3.so` and `assets`. Choose one installation command.
 
 ```bash
-GAME="/path/to/Payback 3 - 1.3 Beta"
+GAME="/path/to/Payback 3 - 1.4 Beta"
 
 # F7 with the original graphics
 python3 -B install.py "$GAME"
@@ -24,11 +24,13 @@ python3 -B install.py "$GAME"
 python3 -B install.py "$GAME" --graphics
 ```
 
-The installer checks the executable and library hashes, builds F7 locally and writes new files next to the game. It recognizes 1.3 Beta, 1.2.1 Beta and the original build listed in [Menu/build.py](Menu/build.py). You only need one installation. If an output file differs, the installer stops before writing any files. Move the conflicting file aside and try again.
+The installer checks the executable and library hashes, builds F7 locally and writes new files next to the game. It recognizes 1.4 Beta, 1.3 Beta, 1.2.1 Beta and the original build listed in [Menu/build.py](Menu/build.py). You only need one installation. If an output file differs, the installer stops before writing any files. Move the conflicting file aside and try again.
 
-## Version 1.3 Beta
+## Version 1.4 Beta
 
-Install to a clean copy of 1.3. Keep the previous installation and its saves as a backup. The mod uses the native 1.3 save fix, keeps the updated temporal history checks and leaves the four new cloud shaders intact. Only 1.2.1 needs the bundled memory stream fix.
+Extract the full 1.4 package into its own folder. Keep your previous installation as a backup. To continue a campaign, close both versions and copy your saves, `game-data/Payback.ini`, `game-data/pc-controls.ini` and `PB3-F7.ini` into the corresponding locations. Keep the new game's executable, cache and assets. Build the five F7 executables from the 1.4 base with `--graphics`.
+
+F7 preserves the 1.4 mouse input between frames, the new driving controls and all six cloud shaders. Manual scene scaling, vehicle camera controls and local PNG photos work on both 1.3 and 1.4. Both use the port's native saves. Only 1.2.1 needs the bundled memory stream fix.
 
 ## Play
 
@@ -69,7 +71,7 @@ python3 -B install.py "$GAME" --graphics --verify
 python3 -B -m Graphics.test_sampling "$GAME"
 ```
 
-The last command checks the Realistic+ ray count, sample normalization and shadow filtering.
+The last command checks temporal filtering in all four profiles and verifies the Realistic+ ray count, sample normalization and shadow filtering.
 
 The integration tests run on Linux x64. They exercise local game routines with simulated window, input and entity data. Check animation, physics and performance in a live game. Different compiler and SPIRV-Tools versions can produce different files.
 

@@ -32,7 +32,7 @@ typedef int (*GravarIni)(const char *,const char *,const char *,const char *);
 static LerIni ler_ini;
 static GravarIni gravar_ini;
 static int permitido(U id){
-#ifdef BETA_13
+#ifdef MODERN_PORT
     if(id==105)return 1;
 #endif
     return (id>=10&&id<=18)||(id>=20&&id<=36)||(id>=40&&id<=45&&id!=41)||

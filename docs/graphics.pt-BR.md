@@ -13,7 +13,11 @@ Para usar o perfil **Realista**, abra **Jogar Realista.sh** na pasta da versão 
 
 O limite real de filtragem depende da GPU, dos materiais e das opções de compatibilidade do porte. Os perfis preservam as opções de filtragem reduzida e desativada.
 
-## Resolução manual na versão 1.3 Beta
+## Gráficos na beta 1.4
+
+O gerador identifica 59 shaders e ajusta 26 por perfil. Ele preserva os seis shaders de nuvens, a mistura de materiais do terreno e as verificações de exposição do porte. O filtro temporal mantém as verificações da 1.4 para cores inválidas e amostras fora dos limites do quadro anterior.
+
+## Resolução manual nas betas 1.3 e 1.4
 
 Em qualquer perfil F7, abra **Options → Graphics**, coloque **Automatic** em **No** e **DRS** em **Off** e ajuste **Resolution (%)**. Valores de 25% a 99% fixam a escala da cena nos dois modos do F10. Com 75%, uma janela de 1280 × 720 renderiza a cena 3D em 960 × 540. A janela e a interface mantêm o tamanho original.
 

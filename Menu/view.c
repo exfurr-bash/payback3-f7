@@ -1,4 +1,4 @@
-// Windows 1.3 Beta only. Keep the graphics settings and PC governor separate.
+// Windows 1.3 and 1.4 Beta. Keep the graphics settings and PC governor separate.
 extern volatile U native_scale;
 U f7_render_percent = 100;
 float f7_scale(float pc, float requested){

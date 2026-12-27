@@ -17,7 +17,7 @@ Este repositório contém os fontes do mod, os geradores, os inicializadores par
 3. Na raiz do repositório, defina `JOGO` com o caminho da pasta que contém `Payback 3.exe`, `libpayback3.so` e `assets`. Escolha uma das duas instalações abaixo.
 
 ```bash
-JOGO="/caminho/para/Payback 3 - 1.3 Beta"
+JOGO="/caminho/para/Payback 3 - 1.4 Beta"
 
 # Menu F7 com o visual padrão
 python3 -B instalar.py "$JOGO"
@@ -26,11 +26,13 @@ python3 -B instalar.py "$JOGO"
 python3 -B instalar.py "$JOGO" --graficos
 ```
 
-O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita as betas 1.3 e 1.2.1 e a versão original listada em [Menu/build.py](Menu/build.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
+O instalador confere os hashes do executável e da biblioteca, compila o menu e cria os arquivos adicionais ao lado do jogo. Ele aceita as betas 1.4, 1.3 e 1.2.1 e a versão original listada em [Menu/build.py](Menu/build.py). Basta uma instalação. Se um arquivo de destino já tiver conteúdo diferente, mova-o para outra pasta e repita o comando. O original continua disponível em `Payback 3.exe`.
 
-## Versão 1.3 Beta
+## Versão 1.4 Beta
 
-Instale em uma cópia limpa da 1.3. Guarde a instalação anterior com os saves como backup. O mod usa a correção de salvamento nativa da 1.3, mantém as novas verificações do histórico temporal e preserva os quatro shaders novos de nuvens. Só a 1.2.1 precisa da correção de fluxo de memória incluída no mod.
+Extraia o pacote completo da 1.4 em uma pasta separada. Guarde a instalação anterior como backup. Para continuar a campanha, feche as duas versões e copie os saves, `game-data/Payback.ini`, `game-data/pc-controls.ini` e `PB3-F7.ini` para os locais correspondentes. Mantenha o executável, o cache e os recursos da nova versão. Gere os cinco executáveis do F7 a partir da base 1.4 com `--graficos`.
+
+O F7 preserva a leitura do mouse entre quadros, os novos controles de direção e os seis shaders de nuvens da 1.4. A escala manual da cena, o controle da câmera dos veículos e as fotos locais em PNG funcionam nas versões 1.3 e 1.4. Ambas usam o salvamento nativo do porte. Só a 1.2.1 precisa da correção de fluxo de memória incluída no mod.
 
 ## Como jogar
 
@@ -71,7 +73,7 @@ python3 -B instalar.py "$JOGO" --graficos --verificar
 python3 -B -m Graphics.test_sampling "$JOGO"
 ```
 
-O último comando confere a contagem de raios, a normalização das amostras e os filtros de sombra do Realista+.
+O último comando testa o filtro temporal nos quatro perfis e confere a contagem de raios, a normalização das amostras e os filtros de sombra do Realista+.
 
 Os ensaios de integração rodam em Linux x64 e usam rotinas da cópia local com janela, entrada e entidades simuladas. Animações, física e desempenho precisam de avaliação em partida. Versões diferentes do compilador ou do SPIRV-Tools podem produzir arquivos diferentes.
 

@@ -2,9 +2,9 @@
 
 **English** · [Português (Brasil)](menu.pt-BR.md) · [Installation](../README.md)
 
-Start **Play with F7.sh**, **Play with graphics.sh**, **Play Realistic.sh** or **Play Realistic+.sh**. All launchers support the same menu. Version 1.3 Beta handles saves natively. F7 supplies the `open_memstream` compatibility fix only for 1.2.1 Beta.
+Start **Play with F7.sh**, **Play with graphics.sh**, **Play Realistic.sh** or **Play Realistic+.sh**. All launchers support the same menu. Versions 1.3 and 1.4 Beta handle saves natively. F7 supplies the `open_memstream` compatibility fix only for 1.2.1 Beta.
 
-## In-game camera on 1.3 Beta
+## In-game camera on 1.3 and 1.4 Beta
 
 Pause the game, select **Photo** and click the camera icon. All F7 profiles save a PNG to the `Photos` folder beside the executable. Filenames use UTC timestamps. The share button also saves a local copy. No photos are uploaded.
 
@@ -46,7 +46,9 @@ Each category has a reset command. Resetting player or vehicle settings also dis
 
 ## Vehicles
 
-- **Center vehicle camera** is available in local play on 1.3 Beta. After you look around, the camera keeps your viewing angle relative to the vehicle through turns. Aiming stays independent. The camera no longer recenters after three seconds. Choose **F7 → Vehicle → Center vehicle camera** to resume normal follow, or assign the action under **Shortcuts and preferences**.
+On 1.4 Beta, hold **Space** while steering a road car to drift. The handbrake has its own binding under **Controls → Driving**. Hold **W + S** for a burnout and release **S** to accelerate. The F7 brake command still stops horizontal movement once.
+
+- **Center vehicle camera** is available in local play on 1.3 and 1.4 Beta. After you look around, the camera keeps your viewing angle relative to the vehicle through turns. Aiming stays independent. The camera no longer recenters after three seconds. Choose **F7 → Vehicle → Center vehicle camera** to resume normal follow, or assign the action under **Shortcuts and preferences**.
 - **Repair on entry** restores vehicle health once per vehicle change. Instant repair, gradual repair, full health and vehicle god mode remain available. Visible damage may persist.
 - Choose **1.5×, 2× or 3× acceleration** and press W or Up. The mod multiplies the speed gained between simulation steps, with a cap per step and a top speed limit. It does not multiply top speed. S or Down suspends the extra acceleration.
 - **Super speed** activates while you hold Shift in a moving vehicle. It replaces the acceleration multiplier and preserves vertical velocity. Choose **Stock acceleration** to disable both options.

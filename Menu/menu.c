@@ -177,7 +177,7 @@ static const Opcao opcoes[]={
     {215,L"Person added to escort",L"Pessoa adicionada à escolta"},
     {216,L"Vehicle added to escort",L"Veículo adicionado à escolta"},
     {104,L"Try to flip the vehicle upright",L"Tentar desvirar o veículo"},
-#ifdef BETA_13
+#ifdef MODERN_PORT
     {105,L"Center vehicle camera",L"Centralizar câmera do veículo"},
 #endif
     {217,L"Vehicle is already upright",L"O veículo já está em pé"},
@@ -292,7 +292,9 @@ static void iniciar(void){
     PUBLICAR(detalhar,p && p[0]=='1');
     ler_preferencias();
     PUBLICAR(pronto,2);
-#ifdef BETA_13
+#ifdef BETA_14
+    registrar(TR("Beta 1.4 / F7","Menu beta 1.4 / F7"),0);
+#elif defined(MODERN_PORT)
     registrar(TR("Beta 1.3 / F7","Menu beta 1.3 / F7"),0);
 #elif defined(BETA)
     registrar(TR("Beta 1.2.1 + memstream / F7","Menu beta 1.2.1 + memstream / F7"),0);
@@ -343,7 +345,7 @@ static Q pessoa_a_pe;
 #include "coins.c"
 #include "inventory.c"
 #include "recovery.c"
-#ifdef BETA_13
+#ifdef MODERN_PORT
 #include "view.c"
 #endif
 static void tratar(Q ator,U t,U agora,U flags){
@@ -398,7 +400,7 @@ static void tratar(Q ator,U t,U agora,U flags){
         if(oficina)notificar(208);
     }
     if(t==PE)inventario(ator,agora,flags,id);
-#ifdef BETA_13
+#ifdef MODERN_PORT
     if(t==CARRO && id==105)center_view(ator,agora);
 #endif
     if(TROCAR(cancelar_giro,0))resgate=0;
@@ -428,7 +430,7 @@ void mod_comandos(U jogador,Q ator,unsigned char *entrada){
     // The port's window retains control of the real keyboard state.
     mod_andar=(flags&ANDAR)?1:walk_held;
     mod_correr=(flags&ANDAR)?0:(flags&CORRER)?1:sprint_held;
-#ifdef BETA_13
+#ifdef MODERN_PORT
     driving_input(jogador,ator,entrada,local);
 #else
     pc_directions(jogador,ator,entrada);
@@ -488,7 +490,7 @@ static void selecionar(U id){
         }
         registrar("Terminal",id);return;
     }
-#ifdef BETA_13
+#ifdef MODERN_PORT
     int center_camera=id==105;
 #else
     int center_camera=0;
@@ -570,7 +572,7 @@ static W *digitos(W *p,U n,U min) {
     while(i)*p++=d[--i];
     return p;
 }
-#ifdef BETA_13
+#ifdef MODERN_PORT
 #include "photo.c"
 
 const W f7_credit[] = L"Ported by HalkPorts.games (+ tweaked and modded by exfurr)";
@@ -684,7 +686,7 @@ static void menu(Handle h) {
         FECHAR(TR(L"&Equip a weapon",L"&Equipar uma arma"));
         ABRIR();
         OP(55,car);OP(104,car);OP(94,MARCA(a&OFICINA_ENTRADA));
-#ifdef BETA_13
+#ifdef MODERN_PORT
         OP(105,car);
 #endif
         OP(84,MARCA(a&BLINDADO));OP(56,MARCA(a&CARRO));OP(57,MARCA(a&OFICINA));

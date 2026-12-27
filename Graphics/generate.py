@@ -41,12 +41,17 @@ def find_modules(b):
         if gfx and gfx['rva']<=rva<gfx['rva']+gfx['size']:
             a=gfx['pos']+rva-gfx['rva']
         if b[a:a+4]!=b'\x03\x02\x23\x07':continue
-        j=b.rfind(b'\x48\x8d\x0d',i-36,i)
-        if j<0:continue
-        label=rel(b,j+3,dt)-dr
-        k=b[label:label+100].split(b'\0')[0]
-        if not k.startswith(b'PC shader: '):continue
-        n=k[11:].strip().decode()
+        # In 1.4 some shaders log a second, shorter label to Payback3.log.
+        # Use the full diagnostic label, even when it isn't the last LEA.
+        labels=[]
+        for j in range(max(0,i-64),i-6):
+            if b[j:j+3]!=b'\x48\x8d\x0d':continue
+            label=rel(b,j+3,dt)-dr
+            if label<0 or not b.startswith(b'PC shader: ',label):continue
+            labels.append(b[label+11:label+100].split(b'\0')[0].strip().decode())
+        if not labels:continue
+        require(len(labels)==1,tr('Ambiguous shader label', 'Nome de shader ambíguo'))
+        n=labels[0]
         require(n not in out,tr('Duplicate entry ', 'Entrada duplicada ')+n)
         out[n]=(i,a,u32(b,i+15))
     return out
@@ -88,6 +93,10 @@ def build_profile(original,profile,version):
     if version == '1.3 Beta':
         require(len(modules) == 49 and sum(n.startswith('Cloud') for n in modules) >= 4,
                 tr('Incomplete 1.3 shader list', 'Catálogo de shaders da 1.3 incompleto'))
+    elif version == '1.4 Beta':
+        require(len(modules) == 59 and sum(n.startswith('Cloud') for n in modules) == 6
+                and {'native_taa.spv','TonemapLens_frag.spv','TerrainNear_frag.spv'} <= modules.keys(),
+                tr('Incomplete 1.4 shader list', 'Catálogo de shaders da 1.4 incompleto'))
     compiled_modules={}
     for n,(i,a,k) in modules.items():
         if effect(n) is None:
@@ -107,6 +116,7 @@ def build_profile(original,profile,version):
         'original': (0x186f2,0x18626),
         '1.2.1 Beta': (0x1b7e4,0x1b87f),
         '1.3 Beta': (0x1cf7d,0x1d018),
+        '1.4 Beta': (0x1f37d,0x1f418),
     }[version]
     for rva,previous in zip(locations,(4.,8.)):
         i=rva-dt

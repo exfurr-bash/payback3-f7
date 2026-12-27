@@ -1,6 +1,15 @@
 // Exercise the linked scale selector, input wrapper and the port's real
 // pc_camera. The keyboard/mouse sampler is stubbed by the common harness.
-static void test_view(void){
+static int mouse_locked;
+static void MS mouse_acquire(Q lock){
+    assert(lock==buscar("mouse_lock") && !mouse_locked);
+    mouse_locked=1;
+}
+static void MS mouse_release(Q lock){
+    assert(lock==buscar("mouse_lock") && mouse_locked);
+    mouse_locked=0;
+}
+static void test_view(int v14){
     #define PORT(key) V(U,buscar(#key))
     typedef float (MS *Scale)(float,float);
     Scale scale=(Scale)buscar("scale");
@@ -53,7 +62,23 @@ static void test_view(void){
         PASSO();
         assert(PORT(orbit_yaw)==(headings[i]+400)%5760);
         assert(PORT(vehicle_look)==tick);
-        ((void (MS *)(Q))buscar("pc_camera"))(camera);
+        if(v14){
+            // 1.4 returns two values through pointers. Pending mouse input
+            // must affect this frame without being consumed or accumulated.
+            Q yaw=0,pitch=0;
+            typedef void (MS *Render)(Q,Q*,Q*);
+            Render render=(Render)buscar("pc_camera");
+            PORT(look_locked)=1;
+            V(U,buscar("options")+0x64)=0;
+            PORT(mouse_dx)=12;
+            PORT(mouse_dy)=0;
+            for(int j=0;j<2;j++){
+                render(camera,&yaw,&pitch);
+                assert(yaw==(4320+5760-PORT(orbit_yaw)+12)%5760 && pitch==4510);
+                assert(!mouse_locked && PORT(mouse_dx)==12);
+            }
+            PORT(mouse_dx)=0;
+        }else ((void (MS *)(Q))buscar("pc_camera"))(camera);
         assert(V(U,camera+0xec)==(4320+5760-PORT(orbit_yaw))%5760);
         assert(V(U,camera+0xf0)==4510);
     }

@@ -4,9 +4,9 @@
 
 O F7 começa em inglês. Em uma partida local, acesse **F7 → Language / Idioma → Português (Brasil)**. A escolha fica em `PB3-F7.ini` e vale para todos os perfis. O inicializador lê essa preferência na próxima abertura.
 
-Abra **Jogar com mod.sh**, **Jogar com gráficos.sh**, **Jogar Realista.sh** ou **Jogar Realista+.sh** na pasta da edição desejada. Todas as opções abaixo valem para os quatro inicializadores. A beta 1.3 tem sua própria correção de salvamento. O F7 aplica a correção de `open_memstream` somente na beta 1.2.1.
+Abra **Jogar com mod.sh**, **Jogar com gráficos.sh**, **Jogar Realista.sh** ou **Jogar Realista+.sh** na pasta da edição desejada. Todas as opções abaixo valem para os quatro inicializadores. As betas 1.3 e 1.4 já incluem a correção de salvamento. O F7 aplica a correção de `open_memstream` somente na beta 1.2.1.
 
-## Câmera do jogo na beta 1.3
+## Câmera do jogo nas betas 1.3 e 1.4
 
 Pause a partida, selecione **Photo** e clique no ícone da câmera. Todos os perfis do F7 salvam um PNG na pasta `Photos` ao lado do executável. O nome de cada arquivo usa a data e hora UTC. O botão de compartilhar também cria uma cópia local. Nenhuma foto é enviada.
 
@@ -46,7 +46,9 @@ Cada categoria tem um comando de restauração. Restaurar jogador ou veículo ta
 
 ## Veículo
 
-- **Centralizar câmera do veículo** está disponível em partidas locais na versão 1.3 Beta. Depois que você olha ao redor, a câmera mantém o ângulo escolhido em relação ao veículo nas curvas. A mira continua independente. A câmera não volta mais sozinha após três segundos. Para retomar o acompanhamento normal, use **F7 → Veículo → Centralizar câmera do veículo** ou atribua um atalho em **Atalhos e preferências**.
+Na beta 1.4, segure **Espaço** enquanto faz uma curva de carro para derrapar. O freio de mão tem uma tecla própria em **Controls → Driving**. Segure **W + S** para fazer os pneus patinarem e solte **S** para acelerar. O freio do F7 continua zerando o movimento horizontal uma vez.
+
+- **Centralizar câmera do veículo** está disponível em partidas locais nas betas 1.3 e 1.4. Depois que você olha ao redor, a câmera mantém o ângulo escolhido em relação ao veículo nas curvas. A mira continua independente. A câmera não volta mais sozinha após três segundos. Para retomar o acompanhamento normal, use **F7 → Veículo → Centralizar câmera do veículo** ou atribua um atalho em **Atalhos e preferências**.
 - **Reparar ao entrar** restaura a resistência uma vez por troca de veículo. Reparar agora, recuperação gradual, resistência cheia e God mode do veículo continuam disponíveis. A aparência dos danos pode permanecer.
 - Escolha **Aceleração 1,5×, 2× ou 3×** e acelere com W ou seta para cima. O mod amplifica o ganho de velocidade medido entre passos da simulação, com limite por passo e de velocidade. Ele não multiplica a velocidade final. S ou seta para baixo suspendem o ganho extra.
 - **Supervelocidade** funciona segurando Shift com o veículo em movimento. A opção é alternativa aos multiplicadores. A velocidade vertical é preservada. Selecione **Aceleração original** para desativar os dois modos.
